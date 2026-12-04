@@ -17,8 +17,8 @@
     <meta name="apple-mobile-web-app-title" content="電子奮鬥卡" />
     <link rel="manifest" href="manifest.json" />
     <link rel="apple-touch-icon" href="icon-192.png" />
-    <link rel="icon" href="data:," />
-    <title>新奮鬥卡開發 HTML5</title>
+    <link rel="icon" href="icon-192.png" />
+    <title>電子奮鬥卡</title>
     <style>
       /* 字體大小 support is structural: every size in the app is in rem,
          and the root font size is the single knob they all hang off —
@@ -2293,10 +2293,15 @@
             ui.confirmReflRemove = null;
             render();
             break;
-          case "goto-report":
+          case "goto-report": {
+            var gt = todayLocal();
+            var gprev = new Date(gt.y, gt.m - 2, 1);
+            ui.reportY = gprev.getFullYear();
+            ui.reportM = gprev.getMonth() + 1;
             ui.view = "report";
             render();
             break;
+          }
           case "calmode":
             ui.calMode = elx.getAttribute("data-mode");
             render();
@@ -2450,9 +2455,8 @@
         var t = todayLocal();
         ui.viewY = t.y;
         ui.viewM = t.m;
-        var prev = new Date(t.y, t.m - 2, 1);
-        ui.reportY = prev.getFullYear();
-        ui.reportM = prev.getMonth() + 1;
+        ui.reportY = t.y;
+        ui.reportM = t.m;
         try {
           localStorage.setItem(STORE_KEY + "__probe", "1");
           localStorage.removeItem(STORE_KEY + "__probe");
