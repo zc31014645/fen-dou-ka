@@ -493,7 +493,7 @@
       <div class="inapp-inner">
         <div class="inapp-main">
           <p class="inapp-title" id="inapp-title">你在內建瀏覽器中開啟，資料不會保存到你的瀏覽器</p>
-          <p class="inapp-desc">內建瀏覽器的儲存空間和 Chrome／Safari 是分開的，在這裡填寫的紀錄不會出現在你的瀏覽器裡，也可能被清除。請改用真正的瀏覽器開啟本頁再填寫。</p>
+          <p class="inapp-desc" id="inapp-desc">內建瀏覽器的儲存空間和 Chrome／Safari 是分開的，在這裡填寫的紀錄不會出現在你的瀏覽器裡，也可能被清除。請改用真正的瀏覽器開啟本頁再填寫。</p>
           <div class="inapp-actions">
             <a id="inapp-open" class="inapp-btn inapp-btn-primary" href="#">在瀏覽器中開啟</a>
             <button type="button" id="inapp-copy" class="inapp-btn inapp-btn-ghost">複製連結</button>
@@ -573,6 +573,321 @@
         "大同真經",
       ];
 
+      /* ================================================================
+         Multi-language support (added): Traditional Chinese (default),
+         Simplified Chinese, English. The chosen language is kept in
+         its own localStorage key, separate from the app data key, so
+         existing data and backups are untouched. UI text comes from
+         the STR dictionary below; the printed paper card, the lunar
+         calendar labels and the user's own entered data always stay
+         exactly as they are (Chinese / as entered).
+         ================================================================ */
+      var LANG_KEY = "xin-fendouka-html5-lang";
+      var LANGS = ["zh-Hant", "zh-Hans", "en"];
+      var curLang = "zh-Hant";
+      try {
+        var savedLang = localStorage.getItem(LANG_KEY);
+        if (LANGS.indexOf(savedLang) >= 0) curLang = savedLang;
+      } catch (err) { /* storage unavailable: stay on the default */ }
+      function isZh() { return curLang !== "en"; }
+      function localeTag() { return curLang === "en" ? "en-US" : curLang === "zh-Hans" ? "zh-Hans" : "zh-Hant"; }
+      function setLang(lang) {
+        if (LANGS.indexOf(lang) < 0) return;
+        curLang = lang;
+        try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* ignore */ }
+        document.documentElement.lang = lang === "en" ? "en" : lang;
+        document.title = STR[lang].appTitle;
+      }
+
+      var ITEMS_I18N = {
+        "zh-Hant": ["祈禱反省懺悔", "持誦兩誥救劫", "力行人生守則", "修持煉心靜坐", "參加會禱會坐", "持誦基本經典", "量力財施奉獻", "弘教親和法施", "熱心教內服務", "參加教內活動", "研讀教內經典", "其他善行活動"],
+        "zh-Hans": ["祈祷反省忏悔", "持诵两诰救劫", "力行人生守则", "修持炼心静坐", "参加会祷会坐", "持诵基本经典", "量力财施奉献", "弘教亲和法施", "热心教内服务", "参加教内活动", "研读教内经典", "其他善行活动"],
+        "en": ["Prayer, Reflection and Repentance", "Chanting the Two Gao to Avert Calamity", "Living by the Life Guidelines", "Sitting Meditation for Cultivating the Mind", "Attending Prayer and Meditation Gatherings", "Chanting the Basic Classics", "Charitable Giving Within One's Means", "Sharing the Teaching with Others", "Enthusiastic Service in the Teaching", "Participating in Teaching Activities", "Studying the Teaching's Classics", "Other Good Deeds"],
+      };
+      var CLASSICS_I18N = {
+        "zh-Hant": CLASSICS,
+        "zh-Hans": ["廿字真经", "奋斗真经", "天人亲和真经", "北斗徵祥真经", "平等真经", "大同真经"],
+        "en": ["Twenty-Word Classic", "Striving Classic", "Heaven–Human Harmony Classic", "Northern Dipper Classic", "Equality Classic", "Great Unity Classic"],
+      };
+      function itemName(n) { var a = ITEMS_I18N[curLang]; return a && a[n - 1] ? a[n - 1] : ITEMS[n - 1].name; }
+      function classicName(i) { var a = CLASSICS_I18N[curLang]; return a && a[i] ? a[i] : CLASSICS[i]; }
+      var WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      function wdName(i) { return curLang === "en" ? WEEKDAYS_EN[i] : WEEKDAYS[i]; }
+      var MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      function fmtYM(y, m) {
+        return curLang === "en" ? MONTHS_EN[m - 1] + " " + y : y + "年" + m + "月";
+      }
+      function fmtMD(m, d) {
+        return curLang === "en" ? MONTHS_EN[m - 1] + " " + d : m + "月" + d + "日";
+      }
+      var FONT_LABELS_I18N = {
+        "zh-Hant": ["小", "標準", "大", "特大", "超大"],
+        "zh-Hans": ["小", "标准", "大", "特大", "超大"],
+        "en": ["Small", "Standard", "Large", "Extra Large", "Huge"],
+      };
+
+      var STR = {
+        "zh-Hant": {
+          appTitle: "電子奮鬥卡",
+          tabCalendar: "登錄", tabReport: "月報表", tabSettings: "設定", mainNav: "主要檢視",
+          bannerReport: "本月 1 至 5 日是呈報期：請核對上個月奮鬥卡，列印呈品牌所屬教院，並匯出一份備份留底。",
+          bannerReportBtn: "查看上月報表",
+          storageWarn: "此裝置無法儲存資料（瀏覽器儲存空間不可用），本次開啟所填的內容在關閉後不會保留。請改用一般瀏覽模式開啟，或匯出備份留底。",
+          streak: "連續填卡", daysUnit: "天",
+          todayFilled: "今日已填：", noItems: "（無勾選項目）", chantTotal: "誥數合計",
+          heroWeekday: "星期",
+          calAria: "登錄檢視", viewMode: "檢視模式", calMonth: "月曆", calDay: "逐日",
+          prevMonth: "上個月", nextMonth: "下個月", thisMonth: "本月",
+          calHint: "點任何一天，就能登錄或修改那天的記錄",
+          filled: "已填", hasBday: "有仙佛聖誕", badgeSit: "有煉心靜坐", badgeChant: "有持誦兩誥",
+          calFootFilled: "已填", huang: "皇誥", bao: "寶誥", unitBen: "本", unitSheng: "聲", total: "合計",
+          legend: "綠點：有煉心靜坐 · 金點：有持誦兩誥 · 紅「壽」字：仙佛聖誕",
+          legendNoBday: "綠點：有煉心靜坐 · 金點：有持誦兩誥",
+          legendDayTotal: " · 金字：當日誥數合計",
+          notFilled: "尚未填寫", onlyCounts: "（僅誥數／備註）",
+          reportAria: "月報表", yearLabel: "年份", monthLabel: "月份", reportYear: "報表年份", reportMonth: "報表月份",
+          monthOpt: "月", printBtn: "列印／儲存 奮鬥卡",
+          statFilledDays: "已填天數", statHuang: "皇誥總數", statBao: "寶誥總數", statTotal: "誥數總計",
+          tallyClassics: "經典誦持（本月合計）", classicUnit: "本",
+          sittingLineA: "靜坐：本月合計", sittingLineB: "分鐘 · 有靜坐天數", sittingLineC: "天",
+          tallyItems: "各項目落實天數",
+          reportNote: "下方為擬真實體卡預覽。按上方「列印／儲存 奮鬥卡」會開啟列印版頁面，再從該頁分享 PDF 或以瀏覽器列印（橫式 A4）。",
+          ppBack: "← 返回月報表", ppTitleSuffix: "奮鬥卡・列印版",
+          ppDesc: "按分享圖示的「分享 PDF」會產生這個月的奮鬥卡 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這張卡（在 App 內直接按列印可能不會有反應）。",
+          ppShare: "分享 PDF", ppBusy: "產生 PDF 中…", ppPrint: "以瀏覽器列印本頁",
+          ppNoteA: "這個環境無法直接開啟系統分享選單，已改為下載 PDF 檔案「", ppNoteB: "」。請到「下載」資料夾（或檔案 App）對該檔案按「分享」，就能開啟系統分享選單傳送。",
+          ppError: "PDF 產生失敗，請改用「以瀏覽器列印本頁」列印，或再試一次。",
+          slotToday: "當日初始快照", slotYesterday: "昨日最終快照", slotUndo: "最近儲存前快照（復原用）",
+          guideTitle: "使用手冊", guideSub: "安裝、每日登錄、月報表與備份說明",
+          langTitle: "語言", langHint: "選擇介面語言，設定會自動記住。月報表列印卡與農曆日期維持中文。",
+          fontTitle: "字體大小", fontSmaller: "字體變小", fontBigger: "字體變大",
+          fontHint: "按 − 或 ＋ 調整，整個畫面的文字會一起變小或變大，設定會自動記住。",
+          profileTitle: "個人資料", fTemple: "所屬教院／教堂", fTemplePh: "例：鐳力阿", fName: "姓名", fDao: "道名",
+          baoUnitLegend: "寶誥計算單位",
+          baoBenLabel: "寶誥以本計", baoBenText: "以「本」計 — 誥數總計 ＝ 皇誥（聲）＋ 寶誥（本）× 1000",
+          baoShengLabel: "寶誥以聲計", baoShengText: "以「聲」計 — 誥數總計 ＝ 皇誥（聲）＋ 寶誥（聲）",
+          saveSettings: "儲存設定", saved: "已儲存",
+          defItemsTitle: "預設奮鬥項目",
+          defItemsHint: "勾選的項目會在新的一天開啟登錄畫面時自動打勾；已經儲存過的日子不會改變。經典、靜坐的自動勾選規則照舊。變更會自動記住。",
+          defItemAria: "預設第", itemWord: "項",
+          reflTitle: "固定反省項目",
+          reflHint: "在這裡新增、改名或刪除固定反省項目；每個項目會出現在每天登錄畫面的「察覺反省筆記」一節，附一個簡短作答欄。",
+          reflNameAria: "反省項目名稱：", rename: "改名", del: "刪除", delReflAria: "刪除反省項目 ",
+          confirmDel: "確認刪除？", cancel: "取消", noRefl: "尚無固定反省項目。",
+          newReflAria: "新反省項目名稱", newReflPh: "例：即時察覺情緒變化", addItem: "新增項目",
+          backupTitle: "資料備份", exportBtn: "匯出備份（JSON）", importBtn: "匯入備份（JSON）",
+          importFileAria: "選擇備份檔匯入",
+          backupHint: "匯入會以備份內容取代目前全部紀錄；匯入前會自動把現況存入「最近儲存前快照」，可隨時還原。備份檔與新奮鬥卡開發（線上版）通用，可互匯。",
+          autoBackupTitle: "自動備份", bkYesterday: "昨日備份", bkLastWeek: "上週備份", bkLastMonth: "上月備份",
+          notYet: "尚未建立", noRecords: "尚無記錄", exportSmall: "匯出", exportAria: "匯出",
+          autoBackupHint: "點開任一天的登錄畫面時，系統會檢查這三份副本：昨日備份超過 24 小時、上週備份超過 7 天、上月備份超過 30 天，就會用目前的資料覆寫更新，備份日期也改為複製當天。每份副本都是全部資料的完整備份（與手動匯出相同的 JSON 格式），匯出的檔案可從上方「資料備份」匯入還原。",
+          recordsCount: "筆紀錄", restore: "還原", confirmRestore: "確認還原？", restoreAria: "還原",
+          restoreHint: "還原前會先把目前狀態存入「最近儲存前快照」，還原錯了可以再換回來。",
+          bdayListTitle: "仙佛聖誕一覽",
+          bdayListHint: "依農曆日期排列，資料取自丙午年宣禮應用表（民114.12.10）。閏月不另行祝壽；當月無三十日時，三十日之聖誕提前於廿九日。此表僅供參考，不能修改。",
+          panelAriaSuffix: "日記錄登錄", close: "關閉",
+          itemsLegend: "奮鬥項目", itemsSub: "點選今日落實的項次",
+          itemAria: "第", noteLabel: "簡要事蹟／備註（12 項以外的善行或心得）", noteAria: "簡要事蹟備註",
+          hbLegend: "皇寶誥", huangLabel: "皇誥數（聲）", baoLabelBen: "寶誥數（本）", baoLabelSheng: "寶誥數（聲）",
+          notEntered: "未填", addWord: "加", clear: "清空", clearSuffix: "清空", minusOne: "減1", plusOne: "加1",
+          classicsLegend: "經典（本）",
+          classicDec: "減少一本", classicInc: "增加一本", classicCount: "本數",
+          classicsSub: "填入本數會自動勾選第 6 項「持誦基本經典」（可再手動取消）。",
+          sittingLegend: "靜坐（分鐘）", sittingNth: "第 ", sittingNthSuffix: " 次",
+          sittingDec: "次靜坐減少5分鐘", sittingInc: "次靜坐增加5分鐘", sittingMinAria: "次靜坐分鐘",
+          sittingTotal: "合計", sittingMinutes: "分鐘",
+          sittingSub: "填入分鐘會自動勾選第 4 項「修持煉心靜坐」（可再手動取消）。",
+          reflLegend: "察覺反省筆記", enlarge: "放大", enlargeAria: "放大輸入：",
+          todayRefl: "今日反省筆記",
+          reflPanelHint: "固定反省項目可在「設定」頁新增，會出現在每天的這一節。",
+          save: "儲存", delDay: "刪除本日", confirmDelDay: "確認刪除？",
+          errCount: "誥數請輸入 0 以上的整數", errSit: "靜坐分鐘請輸入 0 以上的整數",
+          bdayBtn: "仙佛聖誕", bdayTitle: "仙佛聖誕", bdayFestival: "本日亦逢",
+          bdayEarly: "本月無三十日，三十日之聖誕提前於本日（廿九日）。",
+          done: "完成",
+          errReflLong: "反省項目名稱請在 100 字以內", errReflBlank: "反省項目名稱不可空白",
+          errImport: "匯入失敗：不是有效的奮鬥卡備份檔", errRestore: "還原失敗",
+          settingsAria: "設定",
+        },
+        "zh-Hans": {
+          appTitle: "电子奋斗卡",
+          tabCalendar: "登录", tabReport: "月报表", tabSettings: "设定", mainNav: "主要检视",
+          bannerReport: "本月 1 至 5 日是呈报期：请核对上个月奋斗卡，列印呈品牌所属教院，并汇出一份备份留底。",
+          bannerReportBtn: "查看上月报表",
+          storageWarn: "此装置无法储存资料（浏览器储存空间不可用），本次开启所填的内容在关闭后不会保留。请改用一般浏览模式开启，或汇出备份留底。",
+          streak: "连续填卡", daysUnit: "天",
+          todayFilled: "今日已填：", noItems: "（无勾选项目）", chantTotal: "诰数合计",
+          heroWeekday: "星期",
+          calAria: "登录检视", viewMode: "检视模式", calMonth: "月历", calDay: "逐日",
+          prevMonth: "上个月", nextMonth: "下个月", thisMonth: "本月",
+          calHint: "点任何一天，就能登录或修改那天的记录",
+          filled: "已填", hasBday: "有仙佛圣诞", badgeSit: "有炼心静坐", badgeChant: "有持诵两诰",
+          calFootFilled: "已填", huang: "皇诰", bao: "宝诰", unitBen: "本", unitSheng: "声", total: "合计",
+          legend: "绿点：有炼心静坐 · 金点：有持诵两诰 · 红「寿」字：仙佛圣诞",
+          legendNoBday: "绿点：有炼心静坐 · 金点：有持诵两诰",
+          legendDayTotal: " · 金字：当日诰数合计",
+          notFilled: "尚未填写", onlyCounts: "（仅诰数／备注）",
+          reportAria: "月报表", yearLabel: "年份", monthLabel: "月份", reportYear: "报表年份", reportMonth: "报表月份",
+          monthOpt: "月", printBtn: "列印／储存 奋斗卡",
+          statFilledDays: "已填天数", statHuang: "皇诰总数", statBao: "宝诰总数", statTotal: "诰数总计",
+          tallyClassics: "经典诵持（本月合计）", classicUnit: "本",
+          sittingLineA: "静坐：本月合计", sittingLineB: "分钟 · 有静坐天数", sittingLineC: "天",
+          tallyItems: "各项目落实天数",
+          reportNote: "下方为拟真实体卡预览。按上方「列印／储存 奋斗卡」会开启列印版页面，再从该页分享 PDF 或以浏览器列印（横式 A4）。",
+          ppBack: "← 返回月报表", ppTitleSuffix: "奋斗卡・列印版",
+          ppDesc: "按分享图示的「分享 PDF」会产生这个月的奋斗卡 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这张卡（在 App 内直接按列印可能不会有反应）。",
+          ppShare: "分享 PDF", ppBusy: "产生 PDF 中…", ppPrint: "以浏览器列印本页",
+          ppNoteA: "这个环境无法直接开启系统分享选单，已改为下载 PDF 档案「", ppNoteB: "」。请到「下载」资料夹（或档案 App）对该档案按「分享」，就能开启系统分享选单传送。",
+          ppError: "PDF 产生失败，请改用「以浏览器列印本页」列印，或再试一次。",
+          slotToday: "当日初始快照", slotYesterday: "昨日最终快照", slotUndo: "最近储存前快照（复原用）",
+          guideTitle: "使用手册", guideSub: "安装、每日登录、月报表与备份说明",
+          langTitle: "语言", langHint: "选择介面语言，设定会自动记住。月报表列印卡与农历日期维持中文。",
+          fontTitle: "字体大小", fontSmaller: "字体变小", fontBigger: "字体变大",
+          fontHint: "按 − 或 ＋ 调整，整个画面的文字会一起变小或变大，设定会自动记住。",
+          profileTitle: "个人资料", fTemple: "所属教院／教堂", fTemplePh: "例：镭力阿", fName: "姓名", fDao: "道名",
+          baoUnitLegend: "宝诰计算单位",
+          baoBenLabel: "宝诰以本计", baoBenText: "以「本」计 — 诰数总计 ＝ 皇诰（声）＋ 宝诰（本）× 1000",
+          baoShengLabel: "宝诰以声计", baoShengText: "以「声」计 — 诰数总计 ＝ 皇诰（声）＋ 宝诰（声）",
+          saveSettings: "储存设定", saved: "已储存",
+          defItemsTitle: "预设奋斗项目",
+          defItemsHint: "勾选的项目会在新的一天开启登录画面时自动打勾；已经储存过的日子不会改变。经典、静坐的自动勾选规则照旧。变更会自动记住。",
+          defItemAria: "预设第", itemWord: "项",
+          reflTitle: "固定反省项目",
+          reflHint: "在这里新增、改名或删除固定反省项目；每个项目会出现在每天登录画面的「察觉反省笔记」一节，附一个简短作答栏。",
+          reflNameAria: "反省项目名称：", rename: "改名", del: "删除", delReflAria: "删除反省项目 ",
+          confirmDel: "确认删除？", cancel: "取消", noRefl: "尚无固定反省项目。",
+          newReflAria: "新反省项目名称", newReflPh: "例：即时察觉情绪变化", addItem: "新增项目",
+          backupTitle: "资料备份", exportBtn: "汇出备份（JSON）", importBtn: "汇入备份（JSON）",
+          importFileAria: "选择备份档汇入",
+          backupHint: "汇入会以备份内容取代目前全部纪录；汇入前会自动把现况存入「最近储存前快照」，可随时还原。备份档与新奋斗卡开发（线上版）通用，可互汇。",
+          autoBackupTitle: "自动备份", bkYesterday: "昨日备份", bkLastWeek: "上周备份", bkLastMonth: "上月备份",
+          notYet: "尚未建立", noRecords: "尚无记录", exportSmall: "汇出", exportAria: "汇出",
+          autoBackupHint: "点开任一天的登录画面时，系统会检查这三份副本：昨日备份超过 24 小时、上周备份超过 7 天、上月备份超过 30 天，就会用目前的资料覆写更新，备份日期也改为复制当天。每份副本都是全部资料的完整备份（与手动汇出相同的 JSON 格式），汇出的档案可从上方「资料备份」汇入还原。",
+          recordsCount: "笔纪录", restore: "还原", confirmRestore: "确认还原？", restoreAria: "还原",
+          restoreHint: "还原前会先把目前状态存入「最近储存前快照」，还原错了可以再换回来。",
+          bdayListTitle: "仙佛圣诞一览",
+          bdayListHint: "依农历日期排列，资料取自丙午年宣礼应用表（民114.12.10）。闰月不另行祝寿；当月无三十日时，三十日之圣诞提前于廿九日。此表仅供参考，不能修改。",
+          panelAriaSuffix: "日记录登录", close: "关闭",
+          itemsLegend: "奋斗项目", itemsSub: "点选今日落实的项次",
+          itemAria: "第", noteLabel: "简要事迹／备注（12 项以外的善行或心得）", noteAria: "简要事迹备注",
+          hbLegend: "皇宝诰", huangLabel: "皇诰数（声）", baoLabelBen: "宝诰数（本）", baoLabelSheng: "宝诰数（声）",
+          notEntered: "未填", addWord: "加", clear: "清空", clearSuffix: "清空", minusOne: "减1", plusOne: "加1",
+          classicsLegend: "经典（本）",
+          classicDec: "减少一本", classicInc: "增加一本", classicCount: "本数",
+          classicsSub: "填入本数会自动勾选第 6 项「持诵基本经典」（可再手动取消）。",
+          sittingLegend: "静坐（分钟）", sittingNth: "第 ", sittingNthSuffix: " 次",
+          sittingDec: "次静坐减少5分钟", sittingInc: "次静坐增加5分钟", sittingMinAria: "次静坐分钟",
+          sittingTotal: "合计", sittingMinutes: "分钟",
+          sittingSub: "填入分钟会自动勾选第 4 项「修持炼心静坐」（可再手动取消）。",
+          reflLegend: "察觉反省笔记", enlarge: "放大", enlargeAria: "放大输入：",
+          todayRefl: "今日反省笔记",
+          reflPanelHint: "固定反省项目可在「设定」页新增，会出现在每天的这一节。",
+          save: "储存", delDay: "删除本日", confirmDelDay: "确认删除？",
+          errCount: "诰数请输入 0 以上的整数", errSit: "静坐分钟请输入 0 以上的整数",
+          bdayBtn: "仙佛圣诞", bdayTitle: "仙佛圣诞", bdayFestival: "本日亦逢",
+          bdayEarly: "本月无三十日，三十日之圣诞提前于本日（廿九日）。",
+          done: "完成",
+          errReflLong: "反省项目名称请在 100 字以内", errReflBlank: "反省项目名称不可空白",
+          errImport: "汇入失败：不是有效的奋斗卡备份档", errRestore: "还原失败",
+          settingsAria: "设定",
+        },
+        "en": {
+          appTitle: "Striving Card",
+          tabCalendar: "Log", tabReport: "Monthly Report", tabSettings: "Settings", mainNav: "Main views",
+          bannerReport: "Days 1–5 are the reporting period: please check last month's Striving Card, print and submit it to your temple, and export a backup to keep.",
+          bannerReportBtn: "View last month's report",
+          storageWarn: "This device cannot save data (browser storage is unavailable). Anything you enter now will not be kept after you close the app. Please open it in a normal browser window, or export a backup to keep.",
+          streak: "Logging streak", daysUnit: "days",
+          todayFilled: "Logged today: ", noItems: "(no items checked)", chantTotal: "Total chanting",
+          heroWeekday: "",
+          calAria: "Log view", viewMode: "View mode", calMonth: "Calendar", calDay: "By Day",
+          prevMonth: "Previous month", nextMonth: "Next month", thisMonth: "This Month",
+          calHint: "Tap any day to log or edit that day's record",
+          filled: "logged", hasBday: "Deity birthday", badgeSit: "Has sitting meditation", badgeChant: "Has chanting",
+          calFootFilled: "logged", huang: "Imperial Gao", bao: "Precious Gao", unitBen: "vol.", unitSheng: "recitations", total: "Total",
+          legend: "Green dot: sitting meditation · Gold dot: chanting · Red marker: deity birthday",
+          legendNoBday: "Green dot: sitting meditation · Gold dot: chanting",
+          legendDayTotal: " · Gold number: day's chanting total",
+          notFilled: "Not logged yet", onlyCounts: "(chanting counts / note only)",
+          reportAria: "Monthly Report", yearLabel: "Year", monthLabel: "Month", reportYear: "Report year", reportMonth: "Report month",
+          monthOpt: "", printBtn: "Print / Save Striving Card",
+          statFilledDays: "Days logged", statHuang: "Imperial Gao total", statBao: "Precious Gao total", statTotal: "Chanting total",
+          tallyClassics: "Classics chanted (month total)", classicUnit: "vol.",
+          sittingLineA: "Sitting meditation: month total", sittingLineB: "minutes · days with meditation", sittingLineC: "",
+          tallyItems: "Days completed per Striving Item",
+          reportNote: "Below is a preview of the paper card. Use “Print / Save Striving Card” above to open the print page, then share a PDF or print from your browser (A4 landscape).",
+          ppBack: "← Back to Monthly Report", ppTitleSuffix: "Striving Card · Print version",
+          ppDesc: "“Share PDF” creates this month's Striving Card as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the card below will print. (Printing directly inside an app may not respond.)",
+          ppShare: "Share PDF", ppBusy: "Creating PDF…", ppPrint: "Print this page in the browser",
+          ppNoteA: "The system share menu cannot be opened here, so the PDF file “", ppNoteB: "” was downloaded instead. Open it in your Downloads folder (or Files app) and tap “Share” to send it.",
+          ppError: "The PDF could not be created. Please use “Print this page in the browser” instead, or try again.",
+          slotToday: "Start-of-day snapshot", slotYesterday: "End-of-yesterday snapshot", slotUndo: "Pre-save snapshot (for undo)",
+          guideTitle: "User Guide", guideSub: "Installing, daily logging, monthly report and backups",
+          langTitle: "Language", langHint: "Choose the interface language. Your choice is remembered automatically. The printed monthly report card and lunar dates stay in Chinese.",
+          fontTitle: "Font Size", fontSmaller: "Smaller font", fontBigger: "Larger font",
+          fontHint: "Tap − or + to make all text on screen smaller or larger. The setting is remembered automatically.",
+          profileTitle: "Profile", fTemple: "Temple / Church", fTemplePh: "e.g. Leili'a", fName: "Name", fDao: "Dao Name",
+          baoUnitLegend: "Precious Gao counting unit",
+          baoBenLabel: "Count Precious Gao by volume", baoBenText: "By “volume” — Total = Imperial Gao (recitations) + Precious Gao (volumes) × 1000",
+          baoShengLabel: "Count Precious Gao by recitation", baoShengText: "By “recitation” — Total = Imperial Gao (recitations) + Precious Gao (recitations)",
+          saveSettings: "Save Settings", saved: "Saved",
+          defItemsTitle: "Default Striving Items",
+          defItemsHint: "Checked items are ticked automatically when a new day's log panel is opened. Days already saved do not change. The auto-check rules for Classics and Sitting Meditation stay as before. Changes are remembered automatically.",
+          defItemAria: "Default item", itemWord: "",
+          reflTitle: "Fixed Reflection Items",
+          reflHint: "Add, rename or delete fixed reflection items here. Each item appears in the Reflection Notes section of every day's log panel, with a short answer field.",
+          reflNameAria: "Reflection item name: ", rename: "Rename", del: "Delete", delReflAria: "Delete reflection item ",
+          confirmDel: "Confirm delete?", cancel: "Cancel", noRefl: "No fixed reflection items yet.",
+          newReflAria: "New reflection item name", newReflPh: "e.g. Noticing mood changes promptly", addItem: "Add Item",
+          backupTitle: "Data Backup", exportBtn: "Export Backup (JSON)", importBtn: "Import Backup (JSON)",
+          importFileAria: "Choose a backup file to import",
+          backupHint: "Importing replaces all current records with the backup's contents. Before importing, your current data is saved into the pre-save snapshot so you can restore it at any time. Backup files are interchangeable with the online edition.",
+          autoBackupTitle: "Automatic Backups", bkYesterday: "Yesterday's backup", bkLastWeek: "Last week's backup", bkLastMonth: "Last month's backup",
+          notYet: "Not created yet", noRecords: "No records", exportSmall: "Export", exportAria: "Export ",
+          autoBackupHint: "Whenever you open a day's log panel, the app checks these three copies: if yesterday's backup is over 24 hours old, last week's over 7 days, or last month's over 30 days, it is refreshed with your current data and stamped with that day's date. Each copy is a complete backup of all data (the same JSON format as a manual export); an exported file can be restored from “Data Backup” above.",
+          recordsCount: "records", restore: "Restore", confirmRestore: "Confirm restore?", restoreAria: "Restore ",
+          restoreHint: "Before restoring, your current state is saved into the pre-save snapshot, so you can switch back if you restored the wrong one.",
+          bdayListTitle: "Deity Birthdays",
+          bdayListHint: "",
+          panelAriaSuffix: " log entry", close: "Close",
+          itemsLegend: "Striving Items", itemsSub: "Tap the items you completed today",
+          itemAria: "Item", noteLabel: "Brief Deeds / Notes (good deeds or reflections beyond the 12 items)", noteAria: "Brief deeds / notes",
+          hbLegend: "Chanting", huangLabel: "Imperial Gao (recitations)", baoLabelBen: "Precious Gao (volumes)", baoLabelSheng: "Precious Gao (recitations)",
+          notEntered: "Not entered", addWord: "add", clear: "Clear", clearSuffix: "clear", minusOne: "−1", plusOne: "+1",
+          classicsLegend: "Classics (volumes)",
+          classicDec: "one fewer volume", classicInc: "one more volume", classicCount: "volume count",
+          classicsSub: "Entering a volume count automatically checks item 6, “Chanting the Basic Classics” (you can uncheck it manually).",
+          sittingLegend: "Sitting Meditation (minutes)", sittingNth: "Session ", sittingNthSuffix: "",
+          sittingDec: "session: 5 minutes less", sittingInc: "session: 5 minutes more", sittingMinAria: "session minutes",
+          sittingTotal: "Total", sittingMinutes: "minutes",
+          sittingSub: "Entering minutes automatically checks item 4, “Sitting Meditation for Cultivating the Mind” (you can uncheck it manually).",
+          reflLegend: "Reflection Notes", enlarge: "Enlarge", enlargeAria: "Enlarge input: ",
+          todayRefl: "Today's Reflection Notes",
+          reflPanelHint: "Fixed reflection items can be added on the Settings page; they appear in this section every day.",
+          save: "Save", delDay: "Delete This Day", confirmDelDay: "Confirm delete?",
+          errCount: "Please enter a whole number of 0 or more for the chanting counts", errSit: "Please enter a whole number of 0 or more for the meditation minutes",
+          bdayBtn: "Deity Birthdays", bdayTitle: "Deity Birthdays", bdayFestival: "Also today: ",
+          bdayEarly: "This month has no 30th day, so the 30th day's birthdays are observed today (the 29th).",
+          done: "Done",
+          errReflLong: "Please keep the reflection item name within 100 characters", errReflBlank: "The reflection item name cannot be blank",
+          errImport: "Import failed: not a valid Striving Card backup file", errRestore: "Restore failed",
+          settingsAria: "Settings",
+        },
+      };
+      function t(k) { var d = STR[curLang]; return d && d[k] != null ? d[k] : STR["zh-Hant"][k] || k; }
+      function slotLabel(slot) {
+        if (slot === "today-initial") return t("slotToday");
+        if (slot === "yesterday") return t("slotYesterday");
+        if (slot === "latest-undo") return t("slotUndo");
+        return slot;
+      }
+      function bkLabel(key) {
+        if (key === "yesterday") return t("bkYesterday");
+        if (key === "lastWeek") return t("bkLastWeek");
+        if (key === "lastMonth") return t("bkLastMonth");
+        return key;
+      }
+
       /** 字體大小 levels (Settings): index stored on the profile. */
       var FONT_LEVELS = [
         { label: "小", pct: 90 },
@@ -616,7 +931,7 @@
           .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
       }
-      function fmtNum(n) { return n.toLocaleString("zh-Hant"); }
+      function fmtNum(n) { return n.toLocaleString(localeTag()); }
       function fmtCount(n) { return n === null ? "—" : fmtNum(n); }
 
       /* ------------------------------------------------------------
@@ -1403,8 +1718,8 @@
       function entryBadgesHtml(e, baoUnit) {
         if (!e) return '<span class="badges"></span>';
         var h = '<span class="badges">';
-        if (e.items.indexOf(4) >= 0) h += '<span class="dot green" aria-label="有煉心靜坐"></span>';
-        if (e.huangCount !== null || e.baoCount !== null) h += '<span class="dot gold" aria-label="有持誦兩誥"></span>';
+        if (e.items.indexOf(4) >= 0) h += '<span class="dot green" aria-label="' + esc(t("badgeSit")) + '"></span>';
+        if (e.huangCount !== null || e.baoCount !== null) h += '<span class="dot gold" aria-label="' + esc(t("badgeChant")) + '"></span>';
         return h + "</span>";
       }
 
@@ -1417,7 +1732,8 @@
         for (i = 1; i <= count; i++) cells.push(i);
         while (cells.length % 7 !== 0) cells.push(null);
 
-        var h = '<div class="dow">' + WEEKDAYS.map(function (w) { return "<div>" + w + "</div>"; }).join("") + "</div>";
+        var dowNames = curLang === "en" ? ["S", "M", "T", "W", "T", "F", "S"] : WEEKDAYS;
+        var h = '<div class="dow">' + dowNames.map(function (w) { return "<div>" + w + "</div>"; }).join("") + "</div>";
         h += '<div class="grid">';
         cells.forEach(function (day, idx) {
           if (day === null) { h += '<div key="x-' + idx + '"></div>'; return; }
@@ -1425,14 +1741,14 @@
           var e = entryByDate(iso);
           var lunar = lunarInfo(y, m, day);
           var isToday = iso === todayIso;
-          var hasBirthday = birthdayMatchFor(y, m, day) !== null;
+          var hasBirthday = isZh() && birthdayMatchFor(y, m, day) !== null;
           var cls = "cell" + (e ? " filled" : "") + (isToday ? " today" : "");
-          var aria = m + "月" + day + "日" + (e ? "，已填" : "") + (hasBirthday ? "，有仙佛聖誕" : "");
-          h += '<button type="button" class="' + cls + '" data-act="pick" data-date="' + iso + '" aria-label="' + aria + '">';
+          var aria = fmtMD(m, day) + (e ? (curLang === "en" ? ", " : "，") + t("filled") : "") + (hasBirthday ? (curLang === "en" ? ", " : "，") + t("hasBday") : "");
+          h += '<button type="button" class="' + cls + '" data-act="pick" data-date="' + iso + '" aria-label="' + esc(aria) + '">';
           h += '<span class="dnum">' + day + "</span>";
           h += '<span class="lunar">' + esc(lunar.shortLabel) + "</span>";
           h += entryBadgesHtml(e, baoUnit);
-          if (hasBirthday) h += '<span class="shou" aria-label="有仙佛聖誕">壽</span>';
+          if (hasBirthday) h += '<span class="shou" aria-label="' + esc(t("hasBday")) + '">壽</span>';
           h += "</button>";
         });
         h += "</div>";
@@ -1447,8 +1763,8 @@
           var e = entryByDate(iso);
           var lunar = lunarInfo(y, m, day);
           var isToday = iso === todayIso;
-          var hasBirthday = birthdayMatchFor(y, m, day) !== null;
-          var aria = m + "月" + day + "日" + (e ? "，已填" : "") + (hasBirthday ? "，有仙佛聖誕" : "");
+          var hasBirthday = isZh() && birthdayMatchFor(y, m, day) !== null;
+          var aria = fmtMD(m, day) + (e ? (curLang === "en" ? ", " : "，") + t("filled") : "") + (hasBirthday ? (curLang === "en" ? ", " : "，") + t("hasBday") : "");
           var summaryHtml;
           if (e) {
             var tot = entryTotal(e, baoUnit);
@@ -1456,14 +1772,15 @@
             if (tot !== null) parts.push('<span class="total-inline">' + fmtNum(tot) + "</span>");
             if (e.items.length > 0) parts.push(esc(e.items.join("、")));
             if (e.items.length === 0 && e.note) parts.push(esc(e.note));
-            summaryHtml = parts.length > 0 ? parts.join(" · ") : esc("（僅誥數／備註）");
+            summaryHtml = parts.length > 0 ? parts.join(" · ") : esc(t("onlyCounts"));
           } else {
-            summaryHtml = esc("尚未填寫");
+            summaryHtml = esc(t("notFilled"));
           }
-          h += '<button type="button" class="dayrow' + (isToday ? " today" : "") + '" data-act="pick" data-date="' + iso + '" aria-label="' + aria + '">';
-          h += '<span class="d1"><b>' + m + "/" + day + "</b><span>星期" + WEEKDAYS[new Date(y, m - 1, day).getDay()] + "</span></span>";
+          var wdLabel = curLang === "en" ? wdName(new Date(y, m - 1, day).getDay()) : "星期" + wdName(new Date(y, m - 1, day).getDay());
+          h += '<button type="button" class="dayrow' + (isToday ? " today" : "") + '" data-act="pick" data-date="' + iso + '" aria-label="' + esc(aria) + '">';
+          h += '<span class="d1"><b>' + m + "/" + day + "</b><span>" + esc(wdLabel) + "</span></span>";
           h += '<span class="d2">農曆' + esc(lunar.fullLabel) + "</span>";
-          if (hasBirthday) h += '<span class="shou" aria-label="有仙佛聖誕">壽</span>';
+          if (hasBirthday) h += '<span class="shou" aria-label="' + esc(t("hasBday")) + '">壽</span>';
           h += '<span class="d3">' + summaryHtml + "</span>";
           h += entryBadgesHtml(e, baoUnit);
           h += "</button>";
@@ -1472,7 +1789,7 @@
         return h;
       }
 
-      function calendarViewHtml(t, todayIso) {
+      function calendarViewHtml(t0, todayIso) {
         var y = ui.viewY, m = ui.viewM;
         var list = monthEntries(y, m);
         var baoUnit = state.profile.baoUnit;
@@ -1481,28 +1798,32 @@
         var total = baoUnit === "ben" ? sumA + sumB * 1000 : sumA + sumB;
         var hasCounts = list.some(function (e) { return e.huangCount !== null || e.baoCount !== null; });
 
-        var h = '<section aria-label="登錄檢視">';
+        var h = '<section aria-label="' + esc(t("calAria")) + '">';
         h += '<div class="cal-tools">';
-        h += '<div class="seg" role="group" aria-label="檢視模式">' +
-          '<button type="button" data-act="calmode" data-mode="month" aria-pressed="' + (ui.calMode === "month") + '">月曆</button>' +
-          '<button type="button" data-act="calmode" data-mode="day" aria-pressed="' + (ui.calMode === "day") + '">逐日</button></div>';
+        h += '<div class="seg" role="group" aria-label="' + esc(t("viewMode")) + '">' +
+          '<button type="button" data-act="calmode" data-mode="month" aria-pressed="' + (ui.calMode === "month") + '">' + esc(t("calMonth")) + '</button>' +
+          '<button type="button" data-act="calmode" data-mode="day" aria-pressed="' + (ui.calMode === "day") + '">' + esc(t("calDay")) + '</button></div>';
         h += '<div class="cal-navrow">';
-        h += '<p class="cal-title font-display">' + y + "年" + m + "月</p>";
+        h += '<p class="cal-title font-display">' + esc(fmtYM(y, m)) + "</p>";
         h += '<div class="cal-nav">' +
-          '<button type="button" data-act="shift" data-delta="-1" aria-label="上個月">←</button>' +
-          '<button type="button" data-act="thismonth" aria-label="回到本月">本月</button>' +
-          '<button type="button" data-act="shift" data-delta="1" aria-label="下個月">→</button></div>';
+          '<button type="button" data-act="shift" data-delta="-1" aria-label="' + esc(t("prevMonth")) + '">←</button>' +
+          '<button type="button" data-act="thismonth" aria-label="' + esc(t("thisMonth")) + '">' + esc(t("thisMonth")) + '</button>' +
+          '<button type="button" data-act="shift" data-delta="1" aria-label="' + esc(t("nextMonth")) + '">→</button></div>';
         h += "</div></div>";
-        h += '<p class="cal-hint">點任何一天，就能登錄或修改那天的記錄</p>';
+        h += '<p class="cal-hint">' + esc(t("calHint")) + '</p>';
         h += '<div style="margin-top:0.5rem">' +
           (ui.calMode === "month" ? monthGridHtml(y, m, todayIso, baoUnit) : dayListHtml(y, m, todayIso, baoUnit)) +
           "</div>";
-        h += '<p class="cal-foot">' + y + "年" + m + "月：已填 " + list.length + " 天";
+        if (curLang === "en") {
+          h += '<p class="cal-foot">' + esc(fmtYM(y, m)) + ": " + list.length + " " + t("daysUnit") + " " + t("calFootFilled");
+        } else {
+          h += '<p class="cal-foot">' + y + "年" + m + "月：" + t("calFootFilled") + " " + list.length + " 天";
+        }
         if (hasCounts) {
-          h += " · 皇誥 " + fmtNum(sumA) + " · 寶誥 " + fmtNum(sumB) + (baoUnit === "ben" ? " 本" : " 聲") + " · 合計 " + fmtNum(total);
+          h += " · " + t("huang") + " " + fmtNum(sumA) + " · " + t("bao") + " " + fmtNum(sumB) + (baoUnit === "ben" ? " " + t("unitBen") : " " + t("unitSheng")) + " · " + t("total") + " " + fmtNum(total);
         }
         h += "</p>";
-        h += '<p class="cal-legend">綠點：有煉心靜坐 · 金點：有持誦兩誥 · 紅「壽」字：仙佛聖誕' + (ui.calMode === "day" ? " · 金字：當日誥數合計" : "") + "</p>";
+        h += '<p class="cal-legend">' + esc(isZh() ? t("legend") : t("legendNoBday")) + (ui.calMode === "day" ? esc(t("legendDayTotal")) : "") + "</p>";
         h += "</section>";
         return h;
       }
@@ -1526,78 +1847,80 @@
 
         var months = "";
         for (var mm = 1; mm <= 12; mm++) {
-          months += '<option value="' + mm + '"' + (mm === m ? " selected" : "") + ">" + mm + "月</option>";
+          var mlabel = curLang === "en" ? MONTHS_EN[mm - 1] : mm + t("monthOpt");
+          months += '<option value="' + mm + '"' + (mm === m ? " selected" : "") + ">" + esc(mlabel) + "</option>";
         }
 
+        var daysVal = curLang === "en" ? list.length + " " + t("daysUnit") : list.length + " 天";
         var stats = [
-          { label: "已填天數", value: list.length + " 天" },
-          { label: "皇誥總數", value: fmtCount(list.some(function (e) { return e.huangCount !== null; }) ? sumA : null) },
-          { label: "寶誥總數（" + (baoUnit === "ben" ? "本" : "聲") + "）", value: fmtCount(list.some(function (e) { return e.baoCount !== null; }) ? sumB : null) },
-          { label: "誥數總計", value: fmtNum(total) },
+          { label: t("statFilledDays"), value: daysVal },
+          { label: t("statHuang"), value: fmtCount(list.some(function (e) { return e.huangCount !== null; }) ? sumA : null) },
+          { label: t("statBao") + "（" + (baoUnit === "ben" ? t("unitBen") : t("unitSheng")) + "）", value: fmtCount(list.some(function (e) { return e.baoCount !== null; }) ? sumB : null) },
+          { label: t("statTotal"), value: fmtNum(total) },
         ];
+        if (curLang === "en") {
+          stats[2].label = t("statBao") + " (" + (baoUnit === "ben" ? "volumes" : "recitations") + ")";
+        }
 
-        var h = '<section aria-label="月報表">';
+        var h = '<section aria-label="' + esc(t("reportAria")) + '">';
         h += '<div class="report-tools">' +
-          '<button type="button" class="report-nav" data-act="report-shift" data-delta="-1" aria-label="上個月">←</button>' +
-          '<label for="report-year">年份</label>' +
-          '<input id="report-year" type="number" inputmode="numeric" aria-label="報表年份" data-change="report-year" value="' + y + '" />' +
-          '<label for="report-month">月份</label>' +
-          '<select id="report-month" aria-label="報表月份" data-change="report-month">' + months + "</select>" +
-          '<button type="button" class="report-nav" data-act="report-shift" data-delta="1" aria-label="下個月">→</button>' +
-          '<button type="button" class="btn-accent" data-act="print-preview">列印／儲存 奮鬥卡</button></div>';
+          '<button type="button" class="report-nav" data-act="report-shift" data-delta="-1" aria-label="' + esc(t("prevMonth")) + '">←</button>' +
+          '<label for="report-year">' + esc(t("yearLabel")) + '</label>' +
+          '<input id="report-year" type="number" inputmode="numeric" aria-label="' + esc(t("reportYear")) + '" data-change="report-year" value="' + y + '" />' +
+          '<label for="report-month">' + esc(t("monthLabel")) + '</label>' +
+          '<select id="report-month" aria-label="' + esc(t("reportMonth")) + '" data-change="report-month">' + months + "</select>" +
+          '<button type="button" class="report-nav" data-act="report-shift" data-delta="1" aria-label="' + esc(t("nextMonth")) + '">→</button>' +
+          '<button type="button" class="btn-accent" data-act="print-preview">' + esc(t("printBtn")) + '</button></div>';
 
         h += '<div class="stat-grid">' + stats.map(function (s) {
           return '<div class="stat"><p class="sl">' + esc(s.label) + '</p><p class="sv font-display">' + esc(s.value) + "</p></div>";
         }).join("") + "</div>";
 
-        h += '<div class="tally"><p class="title">經典誦持（本月合計）</p><div class="tally-grid">' +
+        h += '<div class="tally"><p class="title">' + esc(t("tallyClassics")) + '</p><div class="tally-grid">' +
           CLASSICS.map(function (name, i) {
-            return "<p><span>" + esc(name) + "</span><b>" + fmtNum(classicTotals[i] || 0) + " 本</b></p>";
+            return "<p><span>" + esc(classicName(i)) + "</span><b>" + fmtNum(classicTotals[i] || 0) + " " + esc(t("classicUnit")) + "</b></p>";
           }).join("") + "</div>" +
-          '<p class="sit-line">靜坐：本月合計 <b>' + fmtNum(sittingTotalMin) + "</b> 分鐘 · 有靜坐天數 <b>" + sittingDays + "</b> 天</p></div>";
+          '<p class="sit-line">' + esc(t("sittingLineA")) + " <b>" + fmtNum(sittingTotalMin) + "</b> " + esc(t("sittingLineB")) + " <b>" + sittingDays + "</b>" + (t("sittingLineC") ? " " + esc(t("sittingLineC")) : "") + "</p></div>";
 
-        h += '<div class="tally"><p class="title">各項目落實天數</p><div class="tally-grid">' +
+        h += '<div class="tally"><p class="title">' + esc(t("tallyItems")) + '</p><div class="tally-grid">' +
           ITEMS.map(function (it) {
             var c = list.filter(function (e) { return e.items.indexOf(it.n) >= 0; }).length;
-            return "<p><span>" + it.n + ". " + esc(it.name) + "</span><b>" + c + " 天</b></p>";
+            var dunit = curLang === "en" ? " " + t("daysUnit") : " 天";
+            return "<p><span>" + it.n + ". " + esc(itemName(it.n)) + "</span><b>" + c + dunit + "</b></p>";
           }).join("") + "</div></div>";
 
-        h += '<p class="report-note">下方為擬真實體卡預覽。按上方「列印／儲存 奮鬥卡」會開啟列印版頁面，再從該頁分享 PDF 或以瀏覽器列印（橫式 A4）。</p>';
+        h += '<p class="report-note">' + esc(t("reportNote")) + '</p>';
         h += '<div class="card-scroll"><div>' + printCardHtml(y, m) + "</div></div>";
         h += "</section>";
         return h;
       }
 
-      /* The standard share glyph (three connected nodes), so the
-         share action reads as "share" at a glance. */
-      var SHARE_ICON_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>';
-
       function printPreviewHtml() {
         var y = ui.reportY, m = ui.reportM;
+        var title = curLang === "en" ? fmtYM(y, m) + " " + t("ppTitleSuffix") : y + "年" + m + "月" + t("ppTitleSuffix");
         var h = '<div class="screen-only" style="margin:0 auto;width:100%;max-width:64rem;padding:0 1rem 1.5rem">';
         h += '<div class="pp-tools">' +
-          '<button type="button" class="btn-ghost" data-act="print-back" style="font-weight:600">← 返回月報表</button>' +
-          '<p class="pp-title font-display">' + y + "年" + m + "月奮鬥卡・列印版</p></div>";
-        h += '<p class="pp-desc">按分享圖示的「分享 PDF」會產生這個月的奮鬥卡 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這張卡（在 App 內直接按列印可能不會有反應）。</p>';
+          '<button type="button" class="btn-ghost" data-act="print-back" style="font-weight:600">' + esc(t("ppBack")) + '</button>' +
+          '<p class="pp-title font-display">' + esc(title) + "</p></div>";
+        h += '<p class="pp-desc">' + esc(t("ppDesc")) + '</p>';
         h += '<div class="pp-actions">' +
-          '<button type="button" class="btn-outline-accent btn-share" data-act="print-share-pdf" aria-label="分享 PDF"' + (ui.pdfBusy ? " disabled" : "") + '>' + SHARE_ICON_SVG + '<span>' + (ui.pdfBusy ? "產生 PDF 中…" : "分享 PDF") + "</span></button>" +
-          '<button type="button" class="btn-outline-accent" data-act="print-window">以瀏覽器列印本頁</button></div>';
+          '<button type="button" class="btn-outline-accent btn-share" data-act="print-share-pdf" aria-label="' + esc(t("ppShare")) + '"' + (ui.pdfBusy ? " disabled" : "") + '>' + SHARE_ICON_SVG + '<span>' + (ui.pdfBusy ? esc(t("ppBusy")) : esc(t("ppShare"))) + "</span></button>" +
+          '<button type="button" class="btn-outline-accent" data-act="print-window">' + esc(t("ppPrint")) + '</button></div>';
         if (ui.pdfNote) {
-          h += '<p class="pp-share-note" role="status">這個環境無法直接開啟系統分享選單，已改為下載 PDF 檔案「' + esc(ui.pdfNote) + '」。請到「下載」資料夾（或檔案 App）對該檔案按「分享」，就能開啟系統分享選單傳送。</p>';
+          h += '<p class="pp-share-note" role="status">' + esc(t("ppNoteA")) + esc(ui.pdfNote) + esc(t("ppNoteB")) + '</p>';
         }
         if (ui.pdfError) {
-          h += '<p class="pp-share-note" role="status">PDF 產生失敗，請改用「以瀏覽器列印本頁」列印，或再試一次。</p>';
+          h += '<p class="pp-share-note" role="status">' + esc(t("ppError")) + '</p>';
         }
         h += "</div>";
         h += '<div class="pp-cardwrap"><div>' + printCardHtml(y, m) + "</div></div>";
         return h;
       }
 
-      var SLOT_LABELS = {
-        "today-initial": "當日初始快照",
-        "yesterday": "昨日最終快照",
-        "latest-undo": "最近儲存前快照（復原用）",
-      };
+
+      /* The standard share glyph (three connected nodes), so the
+         share action reads as "share" at a glance. */
+      var SHARE_ICON_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>';
 
       function settingsHtml() {
         var p = state.profile;
@@ -1610,143 +1933,157 @@
           })
           .sort(function (a, b) { return order.indexOf(a.slot) - order.indexOf(b.slot); });
 
-        var h = '<section aria-label="設定" class="stack">';
+        var h = '<section aria-label="' + esc(t("settingsAria")) + '" class="stack">';
 
         /* 使用手冊 — opens guide.html in the same folder */
-        h += '<div class="card"><a href="guide.html" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;text-decoration:none;color:inherit"><span><span class="font-display" style="display:block;font-size:1.125rem;font-weight:700">使用手冊</span><span style="display:block;margin-top:0.25rem;font-size:0.875rem;color:var(--dim);line-height:1.5">安裝、每日登錄、月報表與備份說明</span></span><span aria-hidden="true" style="flex-shrink:0;font-size:1.5rem;line-height:1;color:var(--accent);font-weight:700">›</span></a></div>';
+        h += '<div class="card"><a href="guide.html" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;text-decoration:none;color:inherit"><span><span class="font-display" style="display:block;font-size:1.125rem;font-weight:700">' + esc(t("guideTitle")) + '</span><span style="display:block;margin-top:0.25rem;font-size:0.875rem;color:var(--dim);line-height:1.5">' + esc(t("guideSub")) + '</span></span><span aria-hidden="true" style="flex-shrink:0;font-size:1.5rem;line-height:1;color:var(--accent);font-weight:700">›</span></a></div>';
 
-        /* 字體大小 — first card in Settings */
-        h += '<div class="card"><h2 class="font-display">字體大小</h2>' +
+        /* 語言 — language selector */
+        h += '<div class="card"><h2 class="font-display">' + esc(t("langTitle")) + '</h2>' +
+          '<div class="field" style="margin-top:0.75rem"><select id="lang-select" aria-label="' + esc(t("langTitle")) + '" style="width:100%;border:1px solid var(--border);background:var(--bg);border-radius:0.5rem;padding:0.5rem 0.75rem;font-size:1rem;color:var(--text)">' +
+          '<option value="zh-Hant"' + (curLang === "zh-Hant" ? " selected" : "") + '>繁體中文</option>' +
+          '<option value="zh-Hans"' + (curLang === "zh-Hans" ? " selected" : "") + '>简体中文</option>' +
+          '<option value="en"' + (curLang === "en" ? " selected" : "") + '>English</option>' +
+          '</select></div>' +
+          '<p class="hint">' + esc(t("langHint")) + '</p></div>';
+
+        /* 字體大小 — first setting card after language */
+        h += '<div class="card"><h2 class="font-display">' + esc(t("fontTitle")) + '</h2>' +
           '<div class="font-row">' +
-          '<button type="button" class="font-btn" data-act="font-dec" aria-label="字體變小"' + (level <= 0 ? " disabled" : "") + ">−</button>" +
-          '<p class="font-cur" aria-live="polite"><b>' + FONT_LEVELS[level].label + "</b><span>" + FONT_LEVELS[level].pct + "%</span></p>" +
-          '<button type="button" class="font-btn" data-act="font-inc" aria-label="字體變大"' + (level >= FONT_LEVELS.length - 1 ? " disabled" : "") + ">＋</button>" +
+          '<button type="button" class="font-btn" data-act="font-dec" aria-label="' + esc(t("fontSmaller")) + '"' + (level <= 0 ? " disabled" : "") + ">−</button>" +
+          '<p class="font-cur" aria-live="polite"><b>' + esc(FONT_LABELS_I18N[curLang][level]) + "</b><span>" + FONT_LEVELS[level].pct + "%</span></p>" +
+          '<button type="button" class="font-btn" data-act="font-inc" aria-label="' + esc(t("fontBigger")) + '"' + (level >= FONT_LEVELS.length - 1 ? " disabled" : "") + ">＋</button>" +
           "</div>" +
-          '<p class="hint">按 − 或 ＋ 調整，整個畫面的文字會一起變小或變大，設定會自動記住。</p></div>';
+          '<p class="hint">' + esc(t("fontHint")) + '</p></div>';
 
         /* 個人資料 */
-        h += '<div class="card"><h2 class="font-display">個人資料</h2><div class="profile-grid">';
+        h += '<div class="card"><h2 class="font-display">' + esc(t("profileTitle")) + '</h2><div class="profile-grid">';
         var fields = [
-          { key: "temple", label: "所屬教院／教堂", ph: "例：鐳力阿" },
-          { key: "name", label: "姓名", ph: "" },
-          { key: "daoName", label: "道名", ph: "" },
+          { key: "temple", label: t("fTemple"), ph: t("fTemplePh") },
+          { key: "name", label: t("fName"), ph: "" },
+          { key: "daoName", label: t("fDao"), ph: "" },
         ];
         fields.forEach(function (f) {
-          h += '<div class="field"><label for="pf-' + f.key + '">' + f.label + "</label>" +
-            '<input id="pf-' + f.key + '" data-profile="' + f.key + '" aria-label="' + f.label + '" value="' + esc(p[f.key]) + '" placeholder="' + f.ph + '" /></div>';
+          h += '<div class="field"><label for="pf-' + f.key + '">' + esc(f.label) + "</label>" +
+            '<input id="pf-' + f.key + '" data-profile="' + f.key + '" aria-label="' + esc(f.label) + '" value="' + esc(p[f.key]) + '" placeholder="' + esc(f.ph) + '" /></div>';
         });
         h += "</div>";
-        h += '<fieldset style="margin-top:1rem"><legend>寶誥計算單位</legend><div class="radio-col">' +
-          '<label class="radio-row"><input type="radio" name="bao-unit" value="ben" aria-label="寶誥以本計"' + (p.baoUnit === "ben" ? " checked" : "") + ' /><span>以「本」計 — 誥數總計 ＝ 皇誥（聲）＋ 寶誥（本）× 1000</span></label>' +
-          '<label class="radio-row"><input type="radio" name="bao-unit" value="sheng" aria-label="寶誥以聲計"' + (p.baoUnit === "sheng" ? " checked" : "") + ' /><span>以「聲」計 — 誥數總計 ＝ 皇誥（聲）＋ 寶誥（聲）</span></label>' +
+        h += '<fieldset style="margin-top:1rem"><legend>' + esc(t("baoUnitLegend")) + '</legend><div class="radio-col">' +
+          '<label class="radio-row"><input type="radio" name="bao-unit" value="ben" aria-label="' + esc(t("baoBenLabel")) + '"' + (p.baoUnit === "ben" ? " checked" : "") + ' /><span>' + esc(t("baoBenText")) + '</span></label>' +
+          '<label class="radio-row"><input type="radio" name="bao-unit" value="sheng" aria-label="' + esc(t("baoShengLabel")) + '"' + (p.baoUnit === "sheng" ? " checked" : "") + ' /><span>' + esc(t("baoShengText")) + '</span></label>' +
           "</div></fieldset>";
         h += '<div style="margin-top:1rem;display:flex;align-items:center;gap:0.75rem">' +
-          '<button type="button" class="btn-accent" data-act="profile-save" style="padding:0.625rem 1.25rem">儲存設定</button>' +
-          (ui.profileSaved ? '<span class="saved-note">已儲存</span>' : "") + "</div>";
+          '<button type="button" class="btn-accent" data-act="profile-save" style="padding:0.625rem 1.25rem">' + esc(t("saveSettings")) + '</button>' +
+          (ui.profileSaved ? '<span class="saved-note">' + esc(t("saved")) + '</span>' : "") + "</div>";
         h += "</div>";
 
-        /* 預設奮鬥項目 — pre-checked items for a brand-new day */
+        /* 預設奮鬥項目 */
         var defItems = Array.isArray(p.defaultItems) ? p.defaultItems : NEW_DAY_DEFAULTS;
-        h += '<div class="card"><h2 class="font-display">預設奮鬥項目</h2>' +
-          '<p class="hint">勾選的項目會在新的一天開啟登錄畫面時自動打勾；已經儲存過的日子不會改變。經典、靜坐的自動勾選規則照舊。變更會自動記住。</p>' +
+        h += '<div class="card"><h2 class="font-display">' + esc(t("defItemsTitle")) + '</h2>' +
+          '<p class="hint">' + esc(t("defItemsHint")) + '</p>' +
           '<div class="defitem-list">';
         ITEMS.forEach(function (item) {
           var on = defItems.indexOf(item.n) >= 0;
+          var aria = curLang === "en" ? t("defItemAria") + " " + item.n + ": " + itemName(item.n) : t("defItemAria") + item.n + t("itemWord") + " " + itemName(item.n);
           h += '<label class="item-row' + (on ? " checked" : "") + '">' +
-            '<input type="checkbox" data-defitem="' + item.n + '" aria-label="預設第' + item.n + "項 " + esc(item.name) + '"' + (on ? " checked" : "") + " />" +
-            '<span class="num font-display">' + item.n + '</span><span class="nm">' + esc(item.name) + "</span></label>";
+            '<input type="checkbox" data-defitem="' + item.n + '" aria-label="' + esc(aria) + '"' + (on ? " checked" : "") + " />" +
+            '<span class="num font-display">' + item.n + '</span><span class="nm">' + esc(itemName(item.n)) + "</span></label>";
         });
         h += "</div></div>";
 
         /* 固定反省項目 */
-        h += '<div class="card"><h2 class="font-display">固定反省項目</h2>' +
-          '<p class="hint">在這裡新增、改名或刪除固定反省項目；每個項目會出現在每天登錄畫面的「察覺反省筆記」一節，附一個簡短作答欄。</p>';
+        h += '<div class="card"><h2 class="font-display">' + esc(t("reflTitle")) + '</h2>' +
+          '<p class="hint">' + esc(t("reflHint")) + '</p>';
         if (state.reflectionItems.length > 0) {
           h += '<ul class="refl-list">';
           state.reflectionItems.forEach(function (it) {
-            h += '<li><input id="refl-' + it.id + '" aria-label="反省項目名稱：' + esc(it.label) + '" value="' + esc(it.label) + '" />' +
-              '<button type="button" class="btn-sm" data-act="refl-rename" data-id="' + it.id + '">改名</button>';
+            h += '<li><input id="refl-' + it.id + '" aria-label="' + esc(t("reflNameAria") + it.label) + '" value="' + esc(it.label) + '" />' +
+              '<button type="button" class="btn-sm" data-act="refl-rename" data-id="' + it.id + '">' + esc(t("rename")) + '</button>';
             if (ui.confirmReflRemove === it.id) {
-              h += '<button type="button" class="btn-danger-sm" data-act="refl-del-confirm" data-id="' + it.id + '">確認刪除？</button>' +
-                '<button type="button" class="btn-sm" data-act="refl-del-cancel" style="color:var(--dim)">取消</button>';
+              h += '<button type="button" class="btn-danger-sm" data-act="refl-del-confirm" data-id="' + it.id + '">' + esc(t("confirmDel")) + '</button>' +
+                '<button type="button" class="btn-sm" data-act="refl-del-cancel" style="color:var(--dim)">' + esc(t("cancel")) + '</button>';
             } else {
-              h += '<button type="button" class="btn-sm" data-act="refl-del-ask" data-id="' + it.id + '" aria-label="刪除反省項目 ' + esc(it.label) + '" style="color:var(--dim)">刪除</button>';
+              h += '<button type="button" class="btn-sm" data-act="refl-del-ask" data-id="' + it.id + '" aria-label="' + esc(t("delReflAria") + it.label) + '" style="color:var(--dim)">' + esc(t("del")) + '</button>';
             }
             h += "</li>";
           });
           h += "</ul>";
         } else {
-          h += '<p class="hint" style="margin-top:0.5rem">尚無固定反省項目。</p>';
+          h += '<p class="hint" style="margin-top:0.5rem">' + esc(t("noRefl")) + '</p>';
         }
-        h += '<div class="add-row"><input id="refl-new" aria-label="新反省項目名稱" placeholder="例：即時察覺情緒變化" />' +
-          '<button type="button" class="btn-add" data-act="refl-add">新增項目</button></div></div>';
+        h += '<div class="add-row"><input id="refl-new" aria-label="' + esc(t("newReflAria")) + '" placeholder="' + esc(t("newReflPh")) + '" />' +
+          '<button type="button" class="btn-add" data-act="refl-add">' + esc(t("addItem")) + '</button></div></div>';
 
         /* 資料備份 */
-        h += '<div class="card"><h2 class="font-display">資料備份</h2>' +
+        h += '<div class="card"><h2 class="font-display">' + esc(t("backupTitle")) + '</h2>' +
           '<div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem">' +
-          '<button type="button" class="btn-ghost" data-act="export" style="padding:0.625rem 1rem;font-size:1rem">匯出備份（JSON）</button>' +
-          '<button type="button" class="btn-ghost" data-act="import" style="padding:0.625rem 1rem;font-size:1rem">匯入備份（JSON）</button>' +
-          '<input id="import-file" type="file" accept="application/json" aria-label="選擇備份檔匯入" style="display:none" />' +
+          '<button type="button" class="btn-ghost" data-act="export" style="padding:0.625rem 1rem;font-size:1rem">' + esc(t("exportBtn")) + '</button>' +
+          '<button type="button" class="btn-ghost" data-act="import" style="padding:0.625rem 1rem;font-size:1rem">' + esc(t("importBtn")) + '</button>' +
+          '<input id="import-file" type="file" accept="application/json" aria-label="' + esc(t("importFileAria")) + '" style="display:none" />' +
           "</div>" +
-          '<p class="hint">匯入會以備份內容取代目前全部紀錄；匯入前會自動把現況存入「最近儲存前快照」，可隨時還原。備份檔與新奮鬥卡開發（線上版）通用，可互匯。</p></div>';
+          '<p class="hint">' + esc(t("backupHint")) + '</p></div>';
 
-        /* 自動備份 — three rolling copies; each row shows the data
-           date range it covers and exports that copy as JSON. */
-        h += '<div class="card"><h2 class="font-display">自動備份</h2>' +
+        /* 自動備份 */
+        h += '<div class="card"><h2 class="font-display">' + esc(t("autoBackupTitle")) + '</h2>' +
           '<ul class="snap-list">';
         AUTO_BACKUP_SLOTS.forEach(function (s) {
           var bk = state.autoBackups[s.key];
-          h += '<li><span class="snap-info"><b>' + s.label + "</b><span>";
-          if (!bk) h += "尚未建立";
+          h += '<li><span class="snap-info"><b>' + esc(bkLabel(s.key)) + "</b><span>";
+          if (!bk) h += esc(t("notYet"));
           else if (bk.earliest) h += esc(bk.earliest) + " ～ " + esc(bk.backupDate);
-          else h += "尚無記錄 · " + esc(bk.backupDate);
+          else h += esc(t("noRecords")) + " · " + esc(bk.backupDate);
           h += "</span></span>";
           if (bk) {
-            h += '<button type="button" class="btn-sm" data-act="backup-export" data-slot="' + s.key + '" aria-label="匯出' + s.label + '">匯出</button>';
+            h += '<button type="button" class="btn-sm" data-act="backup-export" data-slot="' + s.key + '" aria-label="' + esc(t("exportAria") + bkLabel(s.key)) + '">' + esc(t("exportSmall")) + '</button>';
           }
           h += "</li>";
         });
         h += "</ul>" +
-          '<p class="hint">點開任一天的登錄畫面時，系統會檢查這三份副本：昨日備份超過 24 小時、上週備份超過 7 天、上月備份超過 30 天，就會用目前的資料覆寫更新，備份日期也改為複製當天。每份副本都是全部資料的完整備份（與手動匯出相同的 JSON 格式），匯出的檔案可從上方「資料備份」匯入還原。</p>';
+          '<p class="hint">' + esc(t("autoBackupHint")) + '</p>';
         if (snapRows.length > 0) {
           h += '<ul class="snap-list">';
           snapRows.forEach(function (s) {
-            var label = SLOT_LABELS[s.slot] || s.slot;
+            var label = slotLabel(s.slot);
+            var when = new Date(s.takenAt).toLocaleString(localeTag());
+            var cnt = curLang === "en" ? s.entryCount + " " + t("recordsCount") : "共 " + s.entryCount + " " + t("recordsCount");
             h += '<li><span class="snap-info"><b>' + esc(label) + "</b><span>" +
-              new Date(s.takenAt).toLocaleString("zh-Hant") + " · 共 " + s.entryCount + " 筆紀錄</span></span>";
+              esc(when) + " · " + esc(cnt) + "</span></span>";
             if (ui.confirmSlot === s.slot) {
-              h += '<button type="button" class="btn-danger-sm" data-act="snap-confirm" data-slot="' + esc(s.slot) + '">確認還原？</button>' +
-                '<button type="button" class="btn-sm" data-act="snap-cancel" style="color:var(--dim)">取消</button>';
+              h += '<button type="button" class="btn-danger-sm" data-act="snap-confirm" data-slot="' + esc(s.slot) + '">' + esc(t("confirmRestore")) + '</button>' +
+                '<button type="button" class="btn-sm" data-act="snap-cancel" style="color:var(--dim)">' + esc(t("cancel")) + '</button>';
             } else {
-              h += '<button type="button" class="btn-sm" data-act="snap-ask" data-slot="' + esc(s.slot) + '" aria-label="還原' + esc(label) + '">還原</button>';
+              h += '<button type="button" class="btn-sm" data-act="snap-ask" data-slot="' + esc(s.slot) + '" aria-label="' + esc(t("restoreAria") + label) + '">' + esc(t("restore")) + '</button>';
             }
             h += "</li>";
           });
           h += "</ul>" +
-            '<p class="hint">還原前會先把目前狀態存入「最近儲存前快照」，還原錯了可以再換回來。</p>';
+            '<p class="hint">' + esc(t("restoreHint")) + '</p>';
         }
         h += "</div>";
 
-        /* 仙佛聖誕一覽 */
-        h += '<div class="card"><h2 class="font-display">仙佛聖誕一覽</h2>' +
-          '<p class="hint">依農曆日期排列，資料取自丙午年宣禮應用表（民114.12.10）。閏月不另行祝壽；當月無三十日時，三十日之聖誕提前於廿九日。此表僅供參考，不能修改。</p>';
-        LUNAR_MONTH_NAMES.forEach(function (monthName, mi) {
-          var days = BIRTHDAY_TABLE.filter(function (b) { return b.month === mi + 1; });
-          if (days.length === 0) return;
-          h += '<div class="bday-month"><h3 class="font-display">' + monthName + '</h3><ul>';
-          days.forEach(function (b) {
-            h += '<li><p class="bd-date">' + lunarDateLabel(b.month, b.day) +
-              (b.festival ? "<span>" + esc(b.festival) + "</span>" : "") + "</p>" +
-              '<p class="bd-occ">' + b.occasions.map(function (oc) { return esc(oc.name) + " " + esc(oc.type); }).join("、") + "</p></li>";
+        /* 仙佛聖誕一覽 — Chinese languages only */
+        if (isZh()) {
+          h += '<div class="card"><h2 class="font-display">' + esc(t("bdayListTitle")) + '</h2>' +
+            '<p class="hint">' + esc(t("bdayListHint")) + '</p>';
+          LUNAR_MONTH_NAMES.forEach(function (monthName, mi) {
+            var days = BIRTHDAY_TABLE.filter(function (b) { return b.month === mi + 1; });
+            if (days.length === 0) return;
+            h += '<div class="bday-month"><h3 class="font-display">' + monthName + '</h3><ul>';
+            days.forEach(function (b) {
+              h += '<li><p class="bd-date">' + lunarDateLabel(b.month, b.day) +
+                (b.festival ? "<span>" + esc(b.festival) + "</span>" : "") + "</p>" +
+                '<p class="bd-occ">' + b.occasions.map(function (oc) { return esc(oc.name) + " " + esc(oc.type); }).join("、") + "</p></li>";
+            });
+            h += "</ul></div>";
           });
-          h += "</ul></div>";
-        });
-        h += "</div>";
+          h += "</div>";
+        }
 
         if (ui.settingsError) h += '<p class="err" role="alert">' + esc(ui.settingsError) + "</p>";
         h += "</section>";
         return h;
       }
+
 
       /* ------------------------------------------------------------
          Daily entry panel (the day's 仙佛聖誕 sit behind a button
@@ -1778,24 +2115,21 @@
 
       function stepperHtml(id, label, value) {
         var h = '<div><label for="' + id + '">' + esc(label) + '</label><div class="row">' +
-          '<input id="' + id + '" aria-label="' + esc(label) + '" inputmode="numeric" value="' + esc(value) + '" placeholder="未填" />';
+          '<input id="' + id + '" aria-label="' + esc(label) + '" inputmode="numeric" value="' + esc(value) + '" placeholder="' + esc(t("notEntered")) + '" />';
         [1000, 2000].forEach(function (s) {
-          h += '<button type="button" class="add-btn" data-act="step-add" data-target="' + id + '" data-step="' + s + '" aria-label="' + esc(label) + "加" + s + '">+' + s + "</button>";
+          h += '<button type="button" class="add-btn" data-act="step-add" data-target="' + id + '" data-step="' + s + '" aria-label="' + esc(label + " " + t("addWord") + " " + s) + '">+' + s + "</button>";
         });
-        h += '<button type="button" class="clear-btn" data-act="step-clear" data-target="' + id + '" aria-label="' + esc(label) + '清空">清空</button>';
+        h += '<button type="button" class="clear-btn" data-act="step-clear" data-target="' + id + '" aria-label="' + esc(label + " " + t("clearSuffix")) + '">' + esc(t("clear")) + '</button>';
         h += "</div></div>";
         return h;
       }
 
-      /* Unit stepper for 寶誥數： −1 / value / +1 / 清空， the same
-         stepping as the 經典 rows (one at a time, never below 0).
-         The value still lives in the input, so it can also be typed. */
       function stepperHtmlUnit(id, label, value) {
         var h = '<div><label for="' + id + '">' + esc(label) + '</label><div class="row">' +
-          '<button type="button" class="add-btn" data-act="step-sub" data-target="' + id + '" data-step="1" aria-label="' + esc(label) + '減1">−1</button>' +
-          '<input id="' + id + '" aria-label="' + esc(label) + '" inputmode="numeric" value="' + esc(value) + '" placeholder="未填" />' +
-          '<button type="button" class="add-btn" data-act="step-add" data-target="' + id + '" data-step="1" aria-label="' + esc(label) + '加1">+1</button>' +
-          '<button type="button" class="clear-btn" data-act="step-clear" data-target="' + id + '" aria-label="' + esc(label) + '清空">清空</button>';
+          '<button type="button" class="add-btn" data-act="step-sub" data-target="' + id + '" data-step="1" aria-label="' + esc(label + " " + t("minusOne")) + '">' + esc(t("minusOne")) + '</button>' +
+          '<input id="' + id + '" aria-label="' + esc(label) + '" inputmode="numeric" value="' + esc(value) + '" placeholder="' + esc(t("notEntered")) + '" />' +
+          '<button type="button" class="add-btn" data-act="step-add" data-target="' + id + '" data-step="1" aria-label="' + esc(label + " " + t("plusOne")) + '">' + esc(t("plusOne")) + '</button>' +
+          '<button type="button" class="clear-btn" data-act="step-clear" data-target="' + id + '" aria-label="' + esc(label + " " + t("clearSuffix")) + '">' + esc(t("clear")) + '</button>';
         h += "</div></div>";
         return h;
       }
@@ -1804,111 +2138,118 @@
         if (!panel) return "";
         var p = parseIso(panel.date);
         var lunar = lunarInfo(p.y, p.m, p.d);
-        var weekday = WEEKDAYS[new Date(p.y, p.m - 1, p.d).getDay()];
-        var match = birthdayMatchFor(p.y, p.m, p.d);
+        var weekday = wdName(new Date(p.y, p.m - 1, p.d).getDay());
+        var match = isZh() ? birthdayMatchFor(p.y, p.m, p.d) : null;
         var ex = panel.existing;
         var baoUnit = state.profile.baoUnit;
 
-        var h = '<div class="overlay" data-act="overlay-bg" role="dialog" aria-modal="true" aria-label="' + p.m + "月" + p.d + '日記錄登錄">';
+        var panelTitle = curLang === "en"
+          ? fmtMD(p.m, p.d) + " (" + weekday + ")"
+          : p.m + "月" + p.d + "日 星期" + weekday;
+        var panelAria = curLang === "en" ? fmtMD(p.m, p.d) + t("panelAriaSuffix") : p.m + "月" + p.d + t("panelAriaSuffix");
+        var h = '<div class="overlay" data-act="overlay-bg" role="dialog" aria-modal="true" aria-label="' + esc(panelAria) + '">';
         h += '<div class="panel" data-stop="1">';
-        h += '<div class="panel-head"><div><h2 class="font-display">' + p.m + "月" + p.d + "日 星期" + weekday + "</h2>" +
+        h += '<div class="panel-head"><div><h2 class="font-display">' + esc(panelTitle) + "</h2>" +
           '<p class="lunar-line">農曆' + esc(lunar.fullLabel) +
           (lunar.yearGanzhi ? " · " + lunar.yearGanzhi + "年" + (lunar.monthGanzhi ? " " + lunar.monthGanzhi + "月" : "") : "") +
           "</p></div>" +
-          '<button type="button" class="close-x" data-act="panel-close" aria-label="關閉">✕</button></div>';
+          '<button type="button" class="close-x" data-act="panel-close" aria-label="' + esc(t("close")) + '">✕</button></div>';
 
         if (match) {
           h += '<div class="panel-bday">' +
-            '<button type="button" class="bday-btn" data-act="bday-open" aria-label="查看本日仙佛聖誕">仙佛聖誕（' + match.occasions.length + "）</button></div>";
+            '<button type="button" class="bday-btn" data-act="bday-open" aria-label="' + esc(t("bdayBtn")) + '">' + esc(t("bdayBtn")) + '（' + match.occasions.length + "）</button></div>";
         }
 
         h += '<div class="panel-body">';
 
         /* 奮鬥項目 */
-        h += '<fieldset class="first"><legend>奮鬥項目</legend><p class="sub">點選今日落實的項次</p><div class="item-list">';
+        h += '<fieldset class="first"><legend>' + esc(t("itemsLegend")) + '</legend><p class="sub">' + esc(t("itemsSub")) + '</p><div class="item-list">';
         ITEMS.forEach(function (item) {
           var checked = panel.items.has(item.n);
+          var aria = curLang === "en" ? t("itemAria") + " " + item.n + ": " + itemName(item.n) : t("itemAria") + item.n + t("itemWord") + " " + itemName(item.n);
           h += '<label class="item-row' + (checked ? " checked" : "") + '">' +
-            '<input type="checkbox" data-item="' + item.n + '" aria-label="第' + item.n + "項 " + esc(item.name) + '"' + (checked ? " checked" : "") + " />" +
-            '<span class="num font-display">' + item.n + '</span><span class="nm">' + esc(item.name) + "</span></label>";
+            '<input type="checkbox" data-item="' + item.n + '" aria-label="' + esc(aria) + '"' + (checked ? " checked" : "") + " />" +
+            '<span class="num font-display">' + item.n + '</span><span class="nm">' + esc(itemName(item.n)) + "</span></label>";
         });
         h += "</div></fieldset>";
 
         /* 簡要事蹟／備註 */
-        h += '<div class="note-field"><label for="day-note">簡要事蹟／備註（12 項以外的善行或心得）</label>' +
-          '<textarea id="day-note" aria-label="簡要事蹟備註" rows="3">' + esc(ex ? ex.note : "") + "</textarea></div>";
+        h += '<div class="note-field"><label for="day-note">' + esc(t("noteLabel")) + '</label>' +
+          '<textarea id="day-note" aria-label="' + esc(t("noteAria")) + '" rows="3">' + esc(ex ? ex.note : "") + "</textarea></div>";
 
         /* 皇寶誥 */
-        h += '<fieldset><legend>皇寶誥</legend><div class="stepper">' +
-          stepperHtml("count-huang", "皇誥數（聲）", ex && ex.huangCount !== null ? String(ex.huangCount) : "") +
-          stepperHtmlUnit("count-bao", baoUnit === "ben" ? "寶誥數（本）" : "寶誥數（聲）", ex && ex.baoCount !== null ? String(ex.baoCount) : "") +
+        h += '<fieldset><legend>' + esc(t("hbLegend")) + '</legend><div class="stepper">' +
+          stepperHtml("count-huang", t("huangLabel"), ex && ex.huangCount !== null ? String(ex.huangCount) : "") +
+          stepperHtmlUnit("count-bao", baoUnit === "ben" ? t("baoLabelBen") : t("baoLabelSheng"), ex && ex.baoCount !== null ? String(ex.baoCount) : "") +
           "</div></fieldset>";
 
         /* 經典 */
-        h += '<fieldset><legend>經典（本）</legend><div class="classic-list">';
+        h += '<fieldset><legend>' + esc(t("classicsLegend")) + '</legend><div class="classic-list">';
         CLASSICS.forEach(function (name, i) {
           var v = panel.classics[i] || 0;
-          h += '<div class="classic-row"><span class="cname">' + esc(name) + "</span>" +
-            '<button type="button" class="cbtn" data-act="classic-dec" data-i="' + i + '" aria-label="' + esc(name) + '減少一本"' + (v === 0 ? " disabled" : "") + ">−</button>" +
-            '<span class="cval" id="classic-val-' + i + '" aria-label="' + esc(name) + '本數">' + v + "</span>" +
-            '<button type="button" class="cbtn plus" data-act="classic-inc" data-i="' + i + '" aria-label="' + esc(name) + '增加一本">＋</button>' +
-            '<button type="button" class="cclear" data-act="classic-clear" data-i="' + i + '" aria-label="' + esc(name) + '清空"' + (v === 0 ? " disabled" : "") + ">清空</button></div>";
+          var cn = classicName(i);
+          h += '<div class="classic-row"><span class="cname">' + esc(cn) + "</span>" +
+            '<button type="button" class="cbtn" data-act="classic-dec" data-i="' + i + '" aria-label="' + esc(cn + " " + t("classicDec")) + '"' + (v === 0 ? " disabled" : "") + ">−</button>" +
+            '<span class="cval" id="classic-val-' + i + '" aria-label="' + esc(cn + " " + t("classicCount")) + '">' + v + "</span>" +
+            '<button type="button" class="cbtn plus" data-act="classic-inc" data-i="' + i + '" aria-label="' + esc(cn + " " + t("classicInc")) + '">＋</button>' +
+            '<button type="button" class="cclear" data-act="classic-clear" data-i="' + i + '" aria-label="' + esc(cn + " " + t("clearSuffix")) + '"' + (v === 0 ? " disabled" : "") + ">" + esc(t("clear")) + "</button></div>";
         });
-        h += '</div><p class="sub">填入本數會自動勾選第 6 項「持誦基本經典」（可再手動取消）。</p></fieldset>';
+        h += '</div><p class="sub">' + esc(t("classicsSub")) + '</p></fieldset>';
 
         /* 靜坐 */
         var sitVals = ex ? ex.sitting : [null, null, null, null];
         var sitTotal = sitVals.reduce(function (s, v) { return s + (v || 0); }, 0);
-        h += '<fieldset><legend>靜坐（分鐘）</legend><div class="sit-list">';
+        h += '<fieldset><legend>' + esc(t("sittingLegend")) + '</legend><div class="sit-list">';
         sitVals.forEach(function (v, i) {
           var mins = v === null ? 0 : v;
-          h += '<div class="sit-row2"><label for="sitting-' + i + '">第 ' + (i + 1) + " 次</label>" +
+          var nth = t("sittingNth") + (i + 1) + t("sittingNthSuffix");
+          h += '<div class="sit-row2"><label for="sitting-' + i + '">' + esc(nth) + "</label>" +
             '<div class="sit-ctrl">' +
-            '<button type="button" class="sit-btn" data-act="sit-sub" data-target="sitting-' + i + '" aria-label="第' + (i + 1) + '次靜坐減少5分鐘"' + (mins > 0 ? "" : " disabled") + ">−5</button>" +
-            '<input id="sitting-' + i + '" data-sit="' + i + '" aria-label="第' + (i + 1) + '次靜坐分鐘" inputmode="numeric" value="' + mins + '" />' +
-            '<button type="button" class="sit-btn plus" data-act="sit-add" data-target="sitting-' + i + '" aria-label="第' + (i + 1) + '次靜坐增加5分鐘">+5</button>' +
+            '<button type="button" class="sit-btn" data-act="sit-sub" data-target="sitting-' + i + '" aria-label="' + esc(nth + " " + t("sittingDec")) + '"' + (mins > 0 ? "" : " disabled") + ">−5</button>" +
+            '<input id="sitting-' + i + '" data-sit="' + i + '" aria-label="' + esc(nth + " " + t("sittingMinAria")) + '" inputmode="numeric" value="' + mins + '" />' +
+            '<button type="button" class="sit-btn plus" data-act="sit-add" data-target="sitting-' + i + '" aria-label="' + esc(nth + " " + t("sittingInc")) + '">+5</button>' +
             "</div></div>";
         });
-        h += '</div><p class="sit-total">合計 <b class="font-display" id="sit-total">' + sitTotal + "</b> 分鐘</p>" +
-          '<p class="sub">填入分鐘會自動勾選第 4 項「修持煉心靜坐」（可再手動取消）。</p></fieldset>';
+        h += '</div><p class="sit-total">' + esc(t("sittingTotal")) + ' <b class="font-display" id="sit-total">' + sitTotal + "</b> " + esc(t("sittingMinutes")) + "</p>" +
+          '<p class="sub">' + esc(t("sittingSub")) + '</p></fieldset>';
 
         /* 察覺反省筆記 */
-        h += '<fieldset><legend>察覺反省筆記</legend>';
+        h += '<fieldset><legend>' + esc(t("reflLegend")) + '</legend>';
         if (state.reflectionItems.length > 0) {
           h += '<div class="refl-fields">';
           state.reflectionItems.forEach(function (it) {
             var ans = ex && ex.reflectionAnswers[String(it.id)] ? ex.reflectionAnswers[String(it.id)] : "";
             h += '<div><label for="reflect-' + it.id + '">' + esc(it.label) + "</label>" +
               '<div class="refl-row"><input class="text-input" id="reflect-' + it.id + '" data-refl="' + it.id + '" aria-label="' + esc(it.label) + '" maxlength="500" value="' + esc(ans) + '" />' +
-              '<button type="button" class="refl-zoom" data-act="enlarge-open" data-id="' + it.id + '" aria-label="放大輸入：' + esc(it.label) + '">放大</button></div></div>';
+              '<button type="button" class="refl-zoom" data-act="enlarge-open" data-id="' + it.id + '" aria-label="' + esc(t("enlargeAria") + it.label) + '">' + esc(t("enlarge")) + '</button></div></div>';
           });
           h += "</div>";
         }
-        h += '<div class="note-field"><label for="reflection-note">今日反省筆記</label>' +
-          '<textarea id="reflection-note" aria-label="今日反省筆記" rows="3">' + esc(ex ? ex.reflectionNote : "") + "</textarea></div>";
+        h += '<div class="note-field"><label for="reflection-note">' + esc(t("todayRefl")) + '</label>' +
+          '<textarea id="reflection-note" aria-label="' + esc(t("todayRefl")) + '" rows="3">' + esc(ex ? ex.reflectionNote : "") + "</textarea></div>";
         if (state.reflectionItems.length === 0) {
-          h += '<p class="sub">固定反省項目可在「設定」頁新增，會出現在每天的這一節。</p>';
+          h += '<p class="sub">' + esc(t("reflPanelHint")) + '</p>';
         }
         h += "</fieldset>";
 
-        h += "</div>"; // panel-body
+        h += "</div>";
 
         h += '<div class="panel-foot">';
         if (panel.error) h += '<p class="err" role="alert" style="margin:0 0 0.5rem">' + esc(panel.error) + "</p>";
-        h += '<div class="row"><button type="button" class="btn-accent save" data-act="panel-save">儲存</button>';
+        h += '<div class="row"><button type="button" class="btn-accent save" data-act="panel-save">' + esc(t("save")) + '</button>';
         if (ex) {
           if (panel.confirmDelete) {
-            h += '<button type="button" class="btn-del-confirm" data-act="panel-del-confirm">確認刪除？</button>';
+            h += '<button type="button" class="btn-del-confirm" data-act="panel-del-confirm">' + esc(t("confirmDelDay")) + '</button>';
           } else {
-            h += '<button type="button" class="btn-del" data-act="panel-del-ask">刪除本日</button>';
+            h += '<button type="button" class="btn-del" data-act="panel-del-ask">' + esc(t("delDay")) + '</button>';
           }
         }
         h += "</div></div>";
-        h += "</div>"; // panel
-
+        h += "</div>";
         h += "</div>";
         return h;
       }
+
 
       function renderOverlay() {
         document.getElementById("overlay-root").innerHTML = panelHtml();
@@ -1924,38 +2265,41 @@
         var pop = panel.popup;
         var h = "";
         if (pop.type === "bday") {
+          if (!isZh()) { root.innerHTML = ""; return; }
           var p = parseIso(panel.date);
           var lunar = lunarInfo(p.y, p.m, p.d);
           var match = birthdayMatchFor(p.y, p.m, p.d);
           if (!match) { root.innerHTML = ""; return; }
-          h = '<div class="popup-overlay"><div class="popup" role="dialog" aria-modal="true" aria-label="仙佛聖誕">';
-          h += '<div class="popup-head"><div><h3 class="font-display">仙佛聖誕</h3>' +
+          h = '<div class="popup-overlay"><div class="popup" role="dialog" aria-modal="true" aria-label="' + esc(t("bdayTitle")) + '">';
+          h += '<div class="popup-head"><div><h3 class="font-display">' + esc(t("bdayTitle")) + '</h3>' +
             '<p class="popup-sub">農曆' + esc(lunar.fullLabel) + "</p></div>" +
-            '<button type="button" class="close-x" data-act="popup-close" aria-label="關閉">✕</button></div>';
+            '<button type="button" class="close-x" data-act="popup-close" aria-label="' + esc(t("close")) + '">✕</button></div>';
           h += '<div class="popup-body">';
-          if (match.festival) h += '<p class="bday-fest">本日亦逢' + esc(match.festival) + "</p>";
+          if (match.festival) h += '<p class="bday-fest">' + esc(t("bdayFestival")) + esc(match.festival) + "</p>";
           h += '<ul class="bday-list">';
           match.occasions.forEach(function (oc) {
             h += '<li><span class="on">' + esc(oc.name) + '</span><span class="ot">' + esc(oc.type) + "</span></li>";
           });
           h += "</ul>";
           if (match.observedEarly) {
-            h += '<p class="bday-note">本月無三十日，三十日之聖誕提前於本日（廿九日）。</p>';
+            h += '<p class="bday-note">' + esc(t("bdayEarly")) + '</p>';
           }
           h += "</div>";
-          h += '<div class="popup-actions"><button type="button" class="btn-accent done" data-act="popup-close">關閉</button></div>';
+          h += '<div class="popup-actions"><button type="button" class="btn-accent done" data-act="popup-close">' + esc(t("close")) + '</button></div>';
           h += "</div></div>";
         } else if (pop.type === "enlarge") {
-          h = '<div class="popup-overlay"><div class="popup" role="dialog" aria-modal="true" aria-label="放大輸入：' + esc(pop.label) + '">';
+          h = '<div class="popup-overlay"><div class="popup" role="dialog" aria-modal="true" aria-label="' + esc(t("enlargeAria") + pop.label) + '">';
           h += '<div class="popup-head"><div><h3 class="font-display">' + esc(pop.label) + "</h3></div>" +
-            '<button type="button" class="close-x" data-act="popup-close" aria-label="取消">✕</button></div>';
+            '<button type="button" class="close-x" data-act="popup-close" aria-label="' + esc(t("cancel")) + '">✕</button></div>';
           h += '<textarea id="enlarge-text" aria-label="' + esc(pop.label) + '" maxlength="500" style="margin-top:0.75rem">' + esc(pop.text) + "</textarea>";
-          h += '<div class="popup-actions"><button type="button" class="btn-ghost-lg" data-act="popup-close">取消</button>' +
-            '<button type="button" class="btn-accent done" data-act="enlarge-done">完成</button></div>';
+          h += '<div class="popup-actions"><button type="button" class="btn-ghost-lg" data-act="popup-close">' + esc(t("cancel")) + '</button>' +
+            '<button type="button" class="btn-accent done" data-act="enlarge-done">' + esc(t("done")) + '</button></div>';
           h += "</div></div>";
         }
         root.innerHTML = h;
       }
+
+
       function closePopup() {
         if (panel) panel.popup = null;
         renderPopup();
@@ -2026,7 +2370,7 @@
         if (!panel) return;
         var h = parseCountInput(el("count-huang").value);
         var b = parseCountInput(el("count-bao").value);
-        if (h === -1 || b === -1) { panel.error = "誥數請輸入 0 以上的整數"; renderOverlay(); return; }
+        if (h === -1 || b === -1) { panel.error = t("errCount"); renderOverlay(); return; }
         var sit = [];
         var sitBad = false;
         for (var i = 0; i < 4; i++) {
@@ -2036,7 +2380,7 @@
              to 0, so an all-zero day must still count as empty. */
           sit.push(v === 0 ? null : v);
         }
-        if (sitBad) { panel.error = "靜坐分鐘請輸入 0 以上的整數"; renderOverlay(); return; }
+        if (sitBad) { panel.error = t("errSit"); renderOverlay(); return; }
         var answers = {};
         state.reflectionItems.forEach(function (it) {
           var inp = el("reflect-" + it.id);
@@ -2094,7 +2438,9 @@
 
       function render() {
         applyFontScale();
-        var t = todayLocal();
+        document.documentElement.lang = curLang === "en" ? "en" : curLang;
+        document.title = t("appTitle");
+        var tt = todayLocal();
         var app = document.getElementById("app");
         var printRoot = document.getElementById("print-root");
 
@@ -2105,51 +2451,59 @@
           return;
         }
 
-        var todayEntry = entryByDate(t.iso);
-        var tl = lunarInfo(t.y, t.m, t.d);
+        var todayEntry = entryByDate(tt.iso);
+        var tl = lunarInfo(tt.y, tt.m, tt.d);
         var baoUnit = state.profile.baoUnit;
-        var streak = currentStreak(t.iso);
-        var showBanner = t.d >= 1 && t.d <= 5;
+        var streak = currentStreak(tt.iso);
+        var showBanner = tt.d >= 1 && tt.d <= 5;
 
         var h = '<div class="wrap screen-only">';
         if (showBanner) {
-          h += '<div class="banner" role="note">本月 1 至 5 日是呈報期：請核對上個月奮鬥卡，列印呈品牌所屬教院，並匯出一份備份留底。' +
-            '<button type="button" data-act="goto-report">查看上月報表</button></div>';
+          h += '<div class="banner" role="note">' + esc(t("bannerReport")) +
+            '<button type="button" data-act="goto-report">' + esc(t("bannerReportBtn")) + '</button></div>';
         }
         if (!storageOk) {
-          h += '<div class="banner" role="alert">此裝置無法儲存資料（瀏覽器儲存空間不可用），本次開啟所填的內容在關閉後不會保留。請改用一般瀏覽模式開啟，或匯出備份留底。</div>';
+          h += '<div class="banner" role="alert">' + esc(t("storageWarn")) + '</div>';
         }
 
         /* Today hero */
         h += '<header class="hero">';
-        h += '<p class="hero-date">' + t.y + "年" + t.m + "月" + t.d + "日 星期" + WEEKDAYS[new Date(t.y, t.m - 1, t.d).getDay()] +
+        var heroDate;
+        if (curLang === "en") {
+          heroDate = wdName(new Date(tt.y, tt.m - 1, tt.d).getDay()) + ", " + fmtMD(tt.m, tt.d) + ", " + tt.y;
+        } else {
+          heroDate = tt.y + "年" + tt.m + "月" + tt.d + "日 星期" + wdName(new Date(tt.y, tt.m - 1, tt.d).getDay());
+        }
+        h += '<p class="hero-date">' + esc(heroDate) +
           " · 農曆" + esc(tl.fullLabel) +
           (tl.yearGanzhi ? " · " + tl.yearGanzhi + "年" + (tl.monthGanzhi ? " " + tl.monthGanzhi + "月" : "") : "") + "</p>";
-        h += '<div class="hero-row"><h1 class="font-display">電子奮鬥卡</h1>';
-        if (streak > 0) h += '<p class="streak">連續填卡 <b class="font-display">' + streak + "</b> 天</p>";
+        h += '<div class="hero-row"><h1 class="font-display">' + esc(t("appTitle")) + '</h1>';
+        if (streak > 0) {
+          if (curLang === "en") h += '<p class="streak">' + esc(t("streak")) + ' <b class="font-display">' + streak + "</b> " + esc(t("daysUnit")) + "</p>";
+          else h += '<p class="streak">' + esc(t("streak")) + ' <b class="font-display">' + streak + "</b> 天</p>";
+        }
         h += "</div>";
         if (todayEntry) {
           var names = todayEntry.items.length > 0
             ? todayEntry.items.map(function (n) {
-                var it = ITEMS.filter(function (x) { return x.n === n; })[0];
-                return it ? it.name : String(n);
+                return itemName(n);
               }).join("、")
-            : "（無勾選項目）";
+            : t("noItems");
           var tot = entryTotal(todayEntry, baoUnit);
-          h += '<p class="hero-summary">今日已填：' + esc(names) + (tot !== null ? " · 誥數合計 " + fmtNum(tot) : "") + "</p>";
+          h += '<p class="hero-summary">' + esc(t("todayFilled")) + esc(names) + (tot !== null ? " · " + esc(t("chantTotal")) + " " + fmtNum(tot) : "") + "</p>";
         }
         h += "</header>";
 
         /* Tabs */
-        h += '<nav class="tabs" aria-label="主要檢視">';
-        [["calendar", "登錄"], ["report", "月報表"], ["settings", "設定"]].forEach(function (tab) {
+        h += '<nav class="tabs" aria-label="' + esc(t("mainNav")) + '">';
+        [["calendar", t("tabCalendar")], ["report", t("tabReport")], ["settings", t("tabSettings")]].forEach(function (tab) {
           h += '<button type="button" data-act="tab" data-view="' + tab[0] + '"' +
-            (ui.view === tab[0] ? ' aria-current="page"' : "") + ">" + tab[1] + "</button>";
+            (ui.view === tab[0] ? ' aria-current="page"' : "") + ">" + esc(tab[1]) + "</button>";
         });
         h += "</nav>";
 
         h += "<main>";
-        if (ui.view === "calendar") h += calendarViewHtml(t, t.iso);
+        if (ui.view === "calendar") h += calendarViewHtml(tt, tt.iso);
         else if (ui.view === "report") h += reportViewHtml();
         else if (ui.view === "settings") h += settingsHtml();
         h += "</main></div>";
@@ -2159,7 +2513,13 @@
         wireMain();
       }
 
+
       function wireMain() {
+        var langSel = el("lang-select");
+        if (langSel) langSel.addEventListener("change", function () {
+          setLang(langSel.value);
+          render();
+        });
         var yr = el("report-year"), rm = el("report-month");
         if (yr) yr.addEventListener("change", function () {
           var v = Number(yr.value);
@@ -2218,11 +2578,11 @@
             ui.confirmSlot = null;
             render();
           } catch (err) {
-            ui.settingsError = "匯入失敗：不是有效的奮鬥卡備份檔";
+            ui.settingsError = t("errImport");
             render();
           }
         }, function () {
-          ui.settingsError = "匯入失敗：不是有效的奮鬥卡備份檔";
+          ui.settingsError = t("errImport");
           render();
         });
       }
@@ -2426,7 +2786,7 @@
             var inp2 = el("refl-new");
             var label = inp2.value.trim();
             if (label === "") break;
-            if (label.length > 100) { ui.settingsError = "反省項目名稱請在 100 字以內"; render(); break; }
+            if (label.length > 100) { ui.settingsError = t("errReflLong"); render(); break; }
             var maxId = state.reflectionItems.reduce(function (mx, it) { return Math.max(mx, it.id); }, 0);
             state.reflectionItems.push({ id: maxId + 1, label: label });
             persist();
@@ -2437,7 +2797,7 @@
             var id = Number(elx.getAttribute("data-id"));
             var rin = el("refl-" + id);
             var nl = rin.value.trim();
-            if (nl === "") { ui.settingsError = "反省項目名稱不可空白"; render(); break; }
+            if (nl === "") { ui.settingsError = t("errReflBlank"); render(); break; }
             state.reflectionItems.forEach(function (it) { if (it.id === id) it.label = nl; });
             persist();
             ui.settingsError = null;
@@ -2498,7 +2858,7 @@
                 persist();
                 ui.settingsError = null;
               } catch (err) {
-                ui.settingsError = "還原失敗";
+                ui.settingsError = t("errRestore");
               }
             }
             ui.confirmSlot = null;
@@ -2512,6 +2872,7 @@
          Init
          ------------------------------------------------------------ */
       (function init() {
+        document.documentElement.lang = curLang === "en" ? "en" : curLang;
         loadStore();
         var t = todayLocal();
         ui.viewY = t.y;
@@ -2552,6 +2913,41 @@
          data, storage key, or rendering. */
       (function () {
         var ua = navigator.userAgent || "";
+        var BANNER_LANG = "zh-Hant";
+        try {
+          var bl = localStorage.getItem("xin-fendouka-html5-lang");
+          if (bl === "zh-Hans" || bl === "en") BANNER_LANG = bl;
+        } catch (err) {}
+        var BT = {
+          "zh-Hant": {
+            titleA: "你在 ", titleB: " 內建瀏覽器中開啟，資料不會保存到你的瀏覽器",
+            desc: "內建瀏覽器的儲存空間和 Chrome／Safari 是分開的，在這裡填寫的紀錄不會出現在你的瀏覽器裡，也可能被清除。請改用真正的瀏覽器開啟本頁再填寫。",
+            open: "在瀏覽器中開啟", copy: "複製連結", close: "關閉提示",
+            iosSteps: "<strong>在 iPhone 上改用 Safari 開啟：</strong><ol><li>點畫面右上角的「⋯」按鈕（或下方的分享按鈕）。</li><li>選「在 Safari 中開啟」。</li><li>在 Safari 開啟後，再開始填寫，資料才會正確保存。</li></ol><span>如果選單裡沒有這個選項，請按上方「複製連結」，再打開 Safari 貼上連結。</span>",
+            otherSteps: "<strong>改用瀏覽器開啟：</strong>請按上方「複製連結」，再打開 Chrome、Safari、Firefox 等瀏覽器，把連結貼到網址列開啟，資料才會正確保存。",
+            copied: "連結已複製 — 請打開 Chrome 或 Safari，貼到網址列開啟。",
+            copyFail: "自動複製失敗，請長按上方網址列複製連結，再貼到瀏覽器開啟。"
+          },
+          "zh-Hans": {
+            titleA: "你在 ", titleB: " 内建浏览器中开启，资料不会保存到你的浏览器",
+            desc: "内建浏览器的储存空间和 Chrome／Safari 是分开的，在这里填写的纪录不会出现在你的浏览器里，也可能被清除。请改用真正的浏览器开启本页再填写。",
+            open: "在浏览器中开启", copy: "复制连结", close: "关闭提示",
+            iosSteps: "<strong>在 iPhone 上改用 Safari 开启：</strong><ol><li>点画面右上角的「⋯」按钮（或下方的分享按钮）。</li><li>选「在 Safari 中开启」。</li><li>在 Safari 开启后，再开始填写，资料才会正确保存。</li></ol><span>如果选单里没有这个选项，请按上方「复制连结」，再打开 Safari 贴上连结。</span>",
+            otherSteps: "<strong>改用浏览器开启：</strong>请按上方「复制连结」，再打开 Chrome、Safari、Firefox 等浏览器，把连结贴到网址列开启，资料才会正确保存。",
+            copied: "连结已复制 — 请打开 Chrome 或 Safari，贴到网址列开启。",
+            copyFail: "自动复制失败，请长按上方网址列复制连结，再贴到浏览器开启。"
+          },
+          "en": {
+            titleA: "You opened this in ", titleB: "'s built-in browser — your data won't be saved to your browser",
+            desc: "A built-in browser's storage is separate from Chrome/Safari. Records you enter here won't appear in your browser and may be cleared. Please open this page in a real browser before entering anything.",
+            open: "Open in Browser", copy: "Copy Link", close: "Dismiss",
+            iosSteps: "<strong>Open in Safari on iPhone:</strong><ol><li>Tap the “⋯” button at the top right (or the share button below).</li><li>Choose “Open in Safari”.</li><li>Start entering data only after it opens in Safari, so it is saved correctly.</li></ol><span>If the menu has no such option, tap “Copy Link” above, then open Safari and paste the link.</span>",
+            otherSteps: "<strong>Open in a browser:</strong> tap “Copy Link” above, then open Chrome, Safari or Firefox and paste the link into the address bar, so your data is saved correctly.",
+            copied: "Link copied — open Chrome or Safari and paste it into the address bar.",
+            copyFail: "Automatic copy failed. Please long-press the address bar to copy the link, then paste it into a browser."
+          }
+        };
+        var bt = BT[BANNER_LANG] || BT["zh-Hant"];
         var appName = null;
         if (/MicroMessenger/i.test(ua)) appName = "WeChat";
         else if (/Instagram/i.test(ua)) appName = "Instagram";
@@ -2570,7 +2966,12 @@
         var status = document.getElementById("inapp-status");
         var pageUrl = window.location.href;
 
-        title.textContent = "你在 " + appName + " 內建瀏覽器中開啟，資料不會保存到你的瀏覽器";
+        title.textContent = bt.titleA + appName + bt.titleB;
+        var descEl = document.getElementById("inapp-desc");
+        if (descEl) descEl.textContent = bt.desc;
+        openBtn.textContent = bt.open;
+        copyBtn.textContent = bt.copy;
+        closeBtn.setAttribute("aria-label", bt.close);
         banner.hidden = false;
 
         var isAndroid = /Android/i.test(ua);
@@ -2605,26 +3006,18 @@
              reveals the manual Safari steps instead. */
           openBtn.addEventListener("click", function (ev) {
             ev.preventDefault();
-            showSteps(
-              "<strong>在 iPhone 上改用 Safari 開啟：</strong><ol>" +
-              "<li>點畫面右上角的「⋯」按鈕（或下方的分享按鈕）。</li>" +
-              "<li>選「在 Safari 中開啟」。</li>" +
-              "<li>在 Safari 開啟後，再開始填寫，資料才會正確保存。</li></ol>" +
-              "<span>如果選單裡沒有這個選項，請按上方「複製連結」，再打開 Safari 貼上連結。</span>"
-            );
+            showSteps(bt.iosSteps);
           });
         } else {
           openBtn.addEventListener("click", function (ev) {
             ev.preventDefault();
-            showSteps(
-              "<strong>改用瀏覽器開啟：</strong>請按上方「複製連結」，再打開 Chrome、Safari、Firefox 等瀏覽器，把連結貼到網址列開啟，資料才會正確保存。"
-            );
+            showSteps(bt.otherSteps);
           });
         }
 
         copyBtn.addEventListener("click", function () {
-          function done() { status.textContent = "連結已複製 — 請打開 Chrome 或 Safari，貼到網址列開啟。"; }
-          function failed() { status.textContent = "自動複製失敗，請長按上方網址列複製連結，再貼到瀏覽器開啟。"; }
+          function done() { status.textContent = bt.copied; }
+          function failed() { status.textContent = bt.copyFail; }
           if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
             navigator.clipboard.writeText(pageUrl).then(done, function () {
               if (!fallbackCopy()) failed(); else done();
