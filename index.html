@@ -79,6 +79,42 @@
       }
       .banner button { font-weight: 700; color: var(--accent); text-decoration: underline; margin-left: 0.5rem; min-height: 2rem; }
 
+      /* ---- in-app (embedded) browser warning ---- */
+      .inapp-banner {
+        position: sticky; top: 0; z-index: 80;
+        background: #7a1f1f; color: #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      }
+      .inapp-banner[hidden] { display: none !important; }
+      .inapp-inner { margin: 0 auto; width: 100%; max-width: 48rem; padding: 0.875rem 1rem 1rem; display: flex; gap: 0.5rem; align-items: flex-start; }
+      .inapp-main { min-width: 0; flex: 1; }
+      .inapp-title { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.55; }
+      .inapp-desc { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.6; color: rgba(255, 255, 255, 0.92); }
+      .inapp-actions { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .inapp-btn {
+        display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem;
+        border-radius: 0.5rem; padding: 0.5rem 1rem; font-size: 0.9375rem; font-weight: 700;
+        text-decoration: none; cursor: pointer; font-family: inherit;
+      }
+      .inapp-btn-primary { background: #fff; color: #7a1f1f; border: 1px solid #fff; }
+      .inapp-btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.75); }
+      .inapp-close {
+        flex-shrink: 0; width: 2.25rem; height: 2.25rem; min-height: 2.25rem;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 9999px;
+        color: #fff; font-size: 1.25rem; line-height: 1; background: transparent;
+      }
+      .inapp-steps {
+        margin-top: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 0.5rem;
+        background: rgba(255, 255, 255, 0.12); padding: 0.625rem 0.75rem;
+        font-size: 0.875rem; line-height: 1.65;
+      }
+      .inapp-steps[hidden] { display: none !important; }
+      .inapp-steps ol { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+      .inapp-steps li { margin-top: 0.125rem; }
+      .inapp-status { margin: 0.5rem 0 0; font-size: 0.8125rem; line-height: 1.5; min-height: 1.25rem; color: #ffe9a8; font-weight: 600; }
+      .inapp-status:empty { min-height: 0; margin-top: 0; }
+
       /* ---- hero ---- */
       .hero { margin-top: 1.25rem; }
       .hero-date { font-size: 0.875rem; color: var(--dim); margin: 0; }
@@ -446,6 +482,21 @@
     </style>
   </head>
   <body>
+    <div id="inapp-banner" class="inapp-banner screen-only" role="alert" hidden>
+      <div class="inapp-inner">
+        <div class="inapp-main">
+          <p class="inapp-title" id="inapp-title">你在內建瀏覽器中開啟，資料不會保存到你的瀏覽器</p>
+          <p class="inapp-desc">內建瀏覽器的儲存空間和 Chrome／Safari 是分開的，在這裡填寫的紀錄不會出現在你的瀏覽器裡，也可能被清除。請改用真正的瀏覽器開啟本頁再填寫。</p>
+          <div class="inapp-actions">
+            <a id="inapp-open" class="inapp-btn inapp-btn-primary" href="#">在瀏覽器中開啟</a>
+            <button type="button" id="inapp-copy" class="inapp-btn inapp-btn-ghost">複製連結</button>
+          </div>
+          <div id="inapp-steps" class="inapp-steps" hidden></div>
+          <p id="inapp-status" class="inapp-status" role="status" aria-live="polite"></p>
+        </div>
+        <button type="button" id="inapp-close" class="inapp-close" aria-label="關閉提示">×</button>
+      </div>
+    </div>
     <div id="app"></div>
     <div id="overlay-root"></div>
     <div id="popup-root"></div>
@@ -2481,6 +2532,120 @@
           });
         });
       }
+    </script>
+    <script>
+      /* In-app (embedded) browser warning — self-contained, no storage.
+         Detects LINE / Facebook / Instagram / Messenger / WeChat
+         WebViews from the user agent. Real browsers (Chrome, Safari,
+         Firefox, Opera, Edge…) carry none of these tokens, so the
+         banner stays hidden there. Nothing here touches the app's
+         data, storage key, or rendering. */
+      (function () {
+        var ua = navigator.userAgent || "";
+        var appName = null;
+        if (/MicroMessenger/i.test(ua)) appName = "WeChat";
+        else if (/Instagram/i.test(ua)) appName = "Instagram";
+        else if (/Messenger/i.test(ua) || /FB_IAB\/MESSENGER/i.test(ua)) appName = "Messenger";
+        else if (/FBAN|FBAV|FB_IAB|FBIOS|FBSS/i.test(ua)) appName = "Facebook";
+        else if (/(^|[\s\/;])Line\//i.test(ua)) appName = "LINE";
+        if (!appName) return;
+
+        var banner = document.getElementById("inapp-banner");
+        if (!banner) return;
+        var title = document.getElementById("inapp-title");
+        var openBtn = document.getElementById("inapp-open");
+        var copyBtn = document.getElementById("inapp-copy");
+        var closeBtn = document.getElementById("inapp-close");
+        var steps = document.getElementById("inapp-steps");
+        var status = document.getElementById("inapp-status");
+        var pageUrl = window.location.href;
+
+        title.textContent = "你在 " + appName + " 內建瀏覽器中開啟，資料不會保存到你的瀏覽器";
+        banner.hidden = false;
+
+        var isAndroid = /Android/i.test(ua);
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+        function showSteps(html) {
+          steps.innerHTML = html;
+          steps.hidden = false;
+        }
+
+        if (isAndroid) {
+          /* Android: a real intent link that hands this URL to the
+             system browser, falling back to this page if none opens. */
+          try {
+            var u = new URL(pageUrl);
+            if (u.protocol === "http:" || u.protocol === "https:") {
+              openBtn.href =
+                "intent://" + u.host + u.pathname + u.search + u.hash +
+                "#Intent;scheme=" + u.protocol.replace(":", "") +
+                ";action=android.intent.action.VIEW" +
+                ";S.browser_fallback_url=" + encodeURIComponent(pageUrl) +
+                ";end";
+            } else {
+              openBtn.href = pageUrl;
+            }
+          } catch (err) {
+            openBtn.href = pageUrl;
+          }
+        } else if (isIOS) {
+          /* iOS WebViews cannot be escaped by a link, so the button
+             reveals the manual Safari steps instead. */
+          openBtn.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            showSteps(
+              "<strong>在 iPhone 上改用 Safari 開啟：</strong><ol>" +
+              "<li>點畫面右上角的「⋯」按鈕（或下方的分享按鈕）。</li>" +
+              "<li>選「在 Safari 中開啟」。</li>" +
+              "<li>在 Safari 開啟後，再開始填寫，資料才會正確保存。</li></ol>" +
+              "<span>如果選單裡沒有這個選項，請按上方「複製連結」，再打開 Safari 貼上連結。</span>"
+            );
+          });
+        } else {
+          openBtn.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            showSteps(
+              "<strong>改用瀏覽器開啟：</strong>請按上方「複製連結」，再打開 Chrome、Safari、Firefox 等瀏覽器，把連結貼到網址列開啟，資料才會正確保存。"
+            );
+          });
+        }
+
+        copyBtn.addEventListener("click", function () {
+          function done() { status.textContent = "連結已複製 — 請打開 Chrome 或 Safari，貼到網址列開啟。"; }
+          function failed() { status.textContent = "自動複製失敗，請長按上方網址列複製連結，再貼到瀏覽器開啟。"; }
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            navigator.clipboard.writeText(pageUrl).then(done, function () {
+              if (!fallbackCopy()) failed(); else done();
+            });
+          } else if (!fallbackCopy()) {
+            failed();
+          } else {
+            done();
+          }
+          function fallbackCopy() {
+            try {
+              var ta = document.createElement("textarea");
+              ta.value = pageUrl;
+              ta.setAttribute("readonly", "");
+              ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+              document.body.appendChild(ta);
+              ta.select();
+              ta.setSelectionRange(0, ta.value.length);
+              var ok = document.execCommand("copy");
+              document.body.removeChild(ta);
+              return !!ok;
+            } catch (err) {
+              return false;
+            }
+          }
+        });
+
+        closeBtn.addEventListener("click", function () {
+          banner.hidden = true;
+        });
+      })();
     </script>
   </body>
 </html>
